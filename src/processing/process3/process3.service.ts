@@ -39,7 +39,12 @@ export class Process3Service {
       // Process each person in the batch
       for (const person of persons) {
         const maxLoan = await this.calculateMaxLoan(person);
-        if (parseFloat(person.maxLoan.toString()) !== maxLoan) {
+        const currentMaxLoan = parseFloat(person.maxLoan.toString());
+
+        // Compare with small epsilon to handle floating point precision issues
+        // Decimal values from database might have slight rounding differences
+        const epsilon = 0.01;
+        if (Math.abs(currentMaxLoan - maxLoan) > epsilon) {
           person.maxLoan = maxLoan;
           updatedMaxLoan++;
         }

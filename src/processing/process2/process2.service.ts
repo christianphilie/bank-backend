@@ -53,7 +53,12 @@ export class Process2Service {
         if (person) {
           // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
           const newNetWorth = parseFloat(String(result.netWorth as string));
-          if (parseFloat(person.netWorth.toString()) !== newNetWorth) {
+          const currentNetWorth = parseFloat(person.netWorth.toString());
+
+          // Compare with small epsilon to handle floating point precision issues
+          // Decimal values from database might have slight rounding differences
+          const epsilon = 0.01;
+          if (Math.abs(currentNetWorth - newNetWorth) > epsilon) {
             person.netWorth = newNetWorth;
             updatedNetWorth++;
           }
@@ -75,7 +80,9 @@ export class Process2Service {
     );
 
     for (const person of personsWithoutAccounts) {
-      if (parseFloat(person.netWorth.toString()) !== 0) {
+      const currentNetWorth = parseFloat(person.netWorth.toString());
+      const epsilon = 0.01;
+      if (Math.abs(currentNetWorth) > epsilon) {
         person.netWorth = 0;
         await this.personRepository.save(person);
         updatedNetWorth++;

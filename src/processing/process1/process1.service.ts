@@ -84,19 +84,39 @@ export class Process1Service {
     // Only update if there are new transactions
     if (maxId > lastProcessedId) {
       // Use transaction for atomic update
+      let balanceChanged = false;
       await this.dataSource.transaction(async (manager) => {
-        const newBalance = parseFloat(account.balance.toString()) + sumAmount;
-        await manager.update(
-          BankAccount,
-          { id: account.id },
-          {
-            balance: newBalance,
-            lastProcessedTransactionId: maxId,
-          },
-        );
+        const currentBalance = parseFloat(account.balance.toString());
+        const newBalance = currentBalance + sumAmount;
+
+        // Only update if balance actually changed (avoid updates due to rounding errors)
+        // Compare with small epsilon to handle floating point precision issues
+        balanceChanged = Math.abs(newBalance - currentBalance) > 0.01;
+
+        if (balanceChanged) {
+          await manager.update(
+            BankAccount,
+            { id: account.id },
+            {
+              balance: newBalance,
+              lastProcessedTransactionId: maxId,
+            },
+          );
+        } else {
+          // Balance didn't change (e.g., sum of transactions is 0), but update lastProcessedTransactionId
+          await manager.update(
+            BankAccount,
+            { id: account.id },
+            {
+              lastProcessedTransactionId: maxId,
+            },
+          );
+        }
       });
 
-      return { updated: true };
+      // Only count as updated if balance actually changed
+      // Note: We still update lastProcessedTransactionId even if balance didn't change
+      return { updated: balanceChanged };
     }
 
     return { updated: false };

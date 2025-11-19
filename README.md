@@ -55,13 +55,13 @@ Backend-Anwendung für die Verarbeitung von Bankdaten mit drei sequenziellen Pro
 
 5. **Mock-Daten einfügen (optional)**
    ```bash
-   # Small: 10 Personen, 20 Konten, 1.000 Transaktionen
+   # Small: 10 Personen, 20 Konten, 500 Transaktionen, 15 Freundschaften
    yarn seed:small
    
-   # Medium: 100 Personen, 200 Konten, 10.000 Transaktionen
+   # Medium: 100 Personen, 200 Konten, 20.000 Transaktionen, 500 Freundschaften
    yarn seed:medium
    
-   # Large: 5.000 Personen, 10.000 Konten, 500.000 Transaktionen
+   # Large: 5.000 Personen, 15.000 Konten, 1.500.000 Transaktionen, 7.500 Freundschaften
    yarn seed:large
    ```
 
