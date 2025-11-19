@@ -1,0 +1,88 @@
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository, DataSource } from 'typeorm';
+import { Person } from '../../entities/person.entity';
+import { BankAccount } from '../../entities/bank-account.entity';
+
+@Injectable()
+export class Process3Service {
+  private readonly BATCH_SIZE = 1000;
+
+  constructor(
+    @InjectRepository(Person)
+    private personRepository: Repository<Person>,
+    @InjectRepository(BankAccount)
+    private accountRepository: Repository<BankAccount>,
+    private dataSource: DataSource,
+  ) {}
+
+  async execute(): Promise<{ processedPersons: number; updatedMaxLoan: number }> {
+    let processedPersons = 0;
+    let updatedMaxLoan = 0;
+    let offset = 0;
+
+    while (true) {
+      // Fetch batch of persons with friends
+      const persons = await this.personRepository.find({
+        take: this.BATCH_SIZE,
+        skip: offset,
+        relations: ['friends'],
+      });
+
+      if (persons.length === 0) {
+        break;
+      }
+
+      // Process each person in the batch
+      for (const person of persons) {
+        const maxLoan = await this.calculateMaxLoan(person);
+        if (parseFloat(person.maxLoan.toString()) !== maxLoan) {
+          person.maxLoan = maxLoan;
+          updatedMaxLoan++;
+        }
+        processedPersons++;
+      }
+
+      // Save batch
+      await this.personRepository.save(persons);
+
+      offset += this.BATCH_SIZE;
+
+      // If we got less than batch size, we're done
+      if (persons.length < this.BATCH_SIZE) {
+        break;
+      }
+    }
+
+    return { processedPersons, updatedMaxLoan };
+  }
+
+  private async calculateMaxLoan(person: Person): Promise<number> {
+    if (!person.friends || person.friends.length === 0) {
+      return 0;
+    }
+
+    // Get person's total balance (netWorth)
+    const personBalance = parseFloat(person.netWorth.toString());
+
+    // Get friends in a single optimized query (netWorth already calculated by Process 2)
+    const friendIds = person.friends.map((f) => f.id);
+    const friends = await this.personRepository.find({
+      where: friendIds.map((id) => ({ id })),
+    });
+
+    let maxLoan = 0;
+
+    for (const friend of friends) {
+      // Use netWorth (already calculated by Process 2)
+      const friendBalance = parseFloat(friend.netWorth.toString());
+
+      // If friend has more than person, add the difference
+      if (friendBalance > personBalance) {
+        maxLoan += friendBalance - personBalance;
+      }
+    }
+
+    return maxLoan;
+  }
+}
