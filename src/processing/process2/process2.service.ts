@@ -4,6 +4,11 @@ import { Repository, DataSource } from 'typeorm';
 import { Person } from '../../persons/person.entity';
 import { BankAccount } from '../../accounts/bank-account.entity';
 
+/**
+ * Service for Process 2: Calculate net worth for each person.
+ * Aggregates account balances per person in the database and updates
+ * the Person.netWorth field. Handles persons with no accounts (sets netWorth to 0).
+ */
 @Injectable()
 export class Process2Service {
   private readonly BATCH_SIZE = 1000;
@@ -16,6 +21,13 @@ export class Process2Service {
     private dataSource: DataSource,
   ) {}
 
+  /**
+   * Executes Process 2: Calculates net worth for each person.
+   * Uses database aggregation (SUM(balance) GROUP BY ownerId) for performance.
+   * Processes results in batches of 1000. Uses epsilon comparison to avoid
+   * unnecessary updates due to floating-point precision issues.
+   * @returns Object containing counts of processed persons and updated net worth values
+   */
   async execute(): Promise<{
     processedPersons: number;
     updatedNetWorth: number;

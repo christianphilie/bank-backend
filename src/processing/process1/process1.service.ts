@@ -4,6 +4,11 @@ import { Repository, DataSource } from 'typeorm';
 import { BankAccount } from '../../accounts/bank-account.entity';
 import { Transaction } from '../../accounts/transaction.entity';
 
+/**
+ * Service for Process 1: Update account balances based on new transactions.
+ * Processes accounts in batches and uses lastProcessedTransactionId to efficiently
+ * identify new transactions. Updates are performed atomically using database transactions.
+ */
 @Injectable()
 export class Process1Service {
   private readonly BATCH_SIZE = 1000;
@@ -16,6 +21,13 @@ export class Process1Service {
     private dataSource: DataSource,
   ) {}
 
+  /**
+   * Executes Process 1: Updates account balances based on new transactions.
+   * Processes accounts in batches of 1000. Only accounts with new transactions
+   * (id > lastProcessedTransactionId) are updated. Uses epsilon comparison to
+   * avoid unnecessary updates due to floating-point precision issues.
+   * @returns Object containing counts of processed accounts, updated balances, and processed transactions
+   */
   async execute(): Promise<{
     processedAccounts: number;
     updatedBalances: number;

@@ -3,6 +3,11 @@ import { Process1Service } from './process1/process1.service';
 import { Process2Service } from './process2/process2.service';
 import { Process3Service } from './process3/process3.service';
 
+/**
+ * Service for orchestrating the execution of processing processes.
+ * Manages sequential execution of processes 1, 2, and 3, and provides
+ * an application-level lock to prevent concurrent execution.
+ */
 @Injectable()
 export class ProcessingService {
   private readonly logger = new Logger(ProcessingService.name);
@@ -15,6 +20,14 @@ export class ProcessingService {
     private readonly process3Service: Process3Service,
   ) {}
 
+  /**
+   * Executes processing processes sequentially based on the provided processId.
+   * If processId is 3, processes 1, 2, and 3 are executed in order.
+   * Uses an application-level lock to prevent concurrent execution.
+   * @param processId - Process ID to execute (1-3). All previous processes will be executed first.
+   * @returns Object containing success status, results, and executed process IDs
+   * @throws ConflictException if processing is already in progress
+   */
   async executeProcesses(processId: number): Promise<{
     success: boolean;
     results: {
@@ -114,6 +127,10 @@ export class ProcessingService {
     }
   }
 
+  /**
+   * Returns the current processing status.
+   * @returns Object indicating whether a process is currently running
+   */
   getProcessingStatus(): { isProcessing: boolean } {
     return { isProcessing: this.isProcessing };
   }

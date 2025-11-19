@@ -13,14 +13,15 @@ Backend-Anwendung für die Verarbeitung von Bankdaten mit drei sequenziellen Pro
 
 ## Features
 
-- **Personen-Verwaltung**: CRUD-Operationen für Personen mit Freundschaftsbeziehungen
+- **Personen-Verwaltung**: Abfrage von Personen mit Freundschaftsbeziehungen, Nettovermögen und maximalen Leihbeträgen
 - **Bankkonten-Verwaltung**: Abfrage von Konten und Transaktionen
 - **Automatische Prozesse**: 
   - Prozess 1: Kontostand-Update basierend auf neuen Transaktionen
   - Prozess 2: Nettovermögen-Berechnung pro Person
   - Prozess 3: Maximaler Leihbetrag von Freunden
-- **Webhook-Endpunkt**: Ausführung der Prozesse über HTTP-Webhook
+- **Webhook-Endpunkt**: Ausführung der Prozesse über HTTP-Webhook mit sequenzieller Ausführung
 - **Mock-Daten**: Seeder mit drei Größenstufen für Tests
+- **Umfassende Tests**: Unit Tests, Integration Tests und E2E Tests
 
 ## Voraussetzungen
 
@@ -178,7 +179,7 @@ Freundschaften sind **bidirektional** und werden als ManyToMany-Beziehung zwisch
 
 ## Datenbank-Setup
 
-Die Anwendung verwendet aktuell `synchronize: true` für die automatische Schema-Erstellung. Dies ist für die Entwicklung praktisch, wird aber später durch Migrations ersetzt, sobald das Datenmodell stabil ist.
+Die Anwendung verwendet aktuell `synchronize: true` für die automatische Schema-Erstellung. Dies ist für die Entwicklung praktisch, kann aber später durch Migrations ersetzt werden, sobald das Datenmodell stabil ist.
 
 ### Indizes
 
@@ -210,6 +211,25 @@ Für größere Datensätze können folgende Optimierungen implementiert werden:
 Der Webhook-Endpunkt verwendet einen Application-Level Lock, um parallele Ausführung der Prozesse zu verhindern. Wenn ein Prozess bereits läuft, wird ein `409 Conflict` Fehler zurückgegeben.
 
 ## Testing
+
+### Automatische Tests
+
+Das Projekt enthält eine umfassende Test-Suite:
+
+```bash
+# Unit Tests ausführen
+yarn test
+
+# Integration/E2E Tests ausführen (benötigt laufende Datenbank)
+yarn test:e2e
+
+# Tests mit Coverage-Report
+yarn test:cov
+```
+
+**Test-Statistiken:**
+- **Unit Tests**: 61 Tests (alle Services)
+- **Integration/E2E Tests**: 34 Tests (API-Endpunkte, Workflows, Edge Cases)
 
 ### Manuelles Testen
 
@@ -247,12 +267,30 @@ Der Webhook-Endpunkt verwendet einen Application-Level Lock, um parallele Ausfü
 
 ## Scripts
 
+### Entwicklung
 - `yarn start` - Startet die Anwendung
 - `yarn start:dev` - Startet die Anwendung im Watch-Mode
+- `yarn start:debug` - Startet die Anwendung im Debug-Mode
 - `yarn build` - Erstellt Production-Build
+- `yarn start:prod` - Startet die Production-Version
+
+### Testing
+- `yarn test` - Führt alle Unit Tests aus
+- `yarn test:watch` - Führt Tests im Watch-Mode aus
+- `yarn test:cov` - Führt Tests mit Coverage-Report aus
+- `yarn test:e2e` - Führt alle Integration/E2E Tests aus
+
+### Code-Qualität
+- `yarn lint` - Führt ESLint aus und behebt automatisch behebbare Probleme
+- `yarn format` - Formatiert Code mit Prettier
+
+### Datenbank-Seeding
 - `yarn seed:small` - Erstellt kleine Test-Datenmenge (löscht alle vorhandenen Daten)
+  - 10 Personen, 20 Konten, 500 Transaktionen, 15 Freundschaften
 - `yarn seed:medium` - Erstellt mittlere Test-Datenmenge (löscht alle vorhandenen Daten)
+  - 100 Personen, 200 Konten, 10.000 Transaktionen, 500 Freundschaften
 - `yarn seed:large` - Erstellt große Test-Datenmenge für Performance-Tests (löscht alle vorhandenen Daten)
+  - 5.000 Personen, 15.000 Konten, 1.500.000 Transaktionen, 7.500 Freundschaften
 - `yarn seed:add-transactions:small` - Fügt nur neue Transaktionen hinzu (25 pro Konto, ohne Daten zu löschen)
 - `yarn seed:add-transactions:medium` - Fügt nur neue Transaktionen hinzu (50 pro Konto, ohne Daten zu löschen)
 - `yarn seed:add-transactions:large` - Fügt nur neue Transaktionen hinzu (100 pro Konto, ohne Daten zu löschen)
@@ -262,34 +300,61 @@ Der Webhook-Endpunkt verwendet einen Application-Level Lock, um parallele Ausfü
 ```
 bank-backend/
 ├── src/
-│   ├── main.ts                    # Application entry point
+│   ├── main.ts                    # Application entry point mit Swagger Setup
 │   ├── app.module.ts              # Root module
-│   ├── config/                     # Konfiguration
-│   │   └── database.config.ts
-│   ├── persons/                    # Personen-Feature
+│   ├── config/                    # Konfiguration
+│   │   └── database.config.ts     # TypeORM Konfiguration
+│   ├── persons/                   # Personen-Feature
 │   │   ├── person.entity.ts       # Person Entity
-│   │   ├── persons.module.ts
-│   │   ├── persons.controller.ts
-│   │   ├── persons.service.ts
-│   │   └── dto/
-│   ├── accounts/                   # Bankkonten-Feature
-│   │   ├── bank-account.entity.ts  # BankAccount Entity
-│   │   ├── transaction.entity.ts   # Transaction Entity
-│   │   ├── accounts.module.ts
-│   │   ├── accounts.controller.ts
-│   │   ├── accounts.service.ts
-│   │   └── dto/
-│   ├── processing/                 # Prozess-Ausführung
-│   │   ├── processing.module.ts
-│   │   ├── processing.controller.ts
-│   │   ├── processing.service.ts
+│   │   ├── persons.module.ts      # NestJS Modul
+│   │   ├── persons.controller.ts  # REST API Controller
+│   │   ├── persons.service.ts     # Business Logic
+│   │   ├── persons.service.spec.ts # Unit Tests
+│   │   └── dto/                   # Data Transfer Objects
+│   │       └── person-response.dto.ts
+│   ├── accounts/                  # Bankkonten-Feature
+│   │   ├── bank-account.entity.ts # BankAccount Entity
+│   │   ├── transaction.entity.ts  # Transaction Entity
+│   │   ├── accounts.module.ts     # NestJS Modul
+│   │   ├── accounts.controller.ts # REST API Controller
+│   │   ├── accounts.service.ts    # Business Logic
+│   │   ├── accounts.service.spec.ts # Unit Tests
+│   │   └── dto/                   # Data Transfer Objects
+│   │       └── account-response.dto.ts
+│   ├── processing/                # Prozess-Ausführung
+│   │   ├── processing.module.ts  # NestJS Modul
+│   │   ├── processing.controller.ts # Webhook Controller
+│   │   ├── processing.service.ts  # Orchestrierung
+│   │   ├── processing.service.spec.ts # Unit Tests
 │   │   ├── process1/              # Kontostand-Update
-│   │   ├── process2/              # Nettovermögen
-│   │   └── process3/             # Maximaler Leihbetrag
+│   │   │   ├── process1.service.ts
+│   │   │   └── process1.service.spec.ts
+│   │   ├── process2/               # Nettovermögen
+│   │   │   ├── process2.service.ts
+│   │   │   └── process2.service.spec.ts
+│   │   ├── process3/               # Maximaler Leihbetrag
+│   │   │   ├── process3.service.ts
+│   │   │   └── process3.service.spec.ts
+│   │   └── dto/                   # Data Transfer Objects
+│   │       └── process-request.dto.ts
 │   └── database/
 │       └── seeds/                 # Mock-Daten Seeder
+│           └── seed.ts
+├── test/                          # Tests
+│   ├── integration/               # Integration Tests
+│   │   ├── webhook.e2e-spec.ts
+│   │   ├── persons.e2e-spec.ts
+│   │   └── accounts.e2e-spec.ts
+│   ├── e2e/                       # E2E Tests
+│   │   ├── workflow.e2e-spec.ts
+│   │   ├── edge-cases.e2e-spec.ts
+│   │   └── test-helpers.ts        # Test-Hilfsfunktionen
+│   └── jest-e2e.json              # Jest Konfiguration für E2E Tests
 ├── docker-compose.yml             # PostgreSQL Container
-└── README.md
+├── eslint.config.mjs              # ESLint Konfiguration
+├── typeorm.config.ts              # TypeORM CLI Konfiguration
+├── package.json                   # Dependencies und Scripts
+└── README.md                      # Diese Datei
 ```
 
 ## Lizenz

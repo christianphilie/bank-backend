@@ -48,9 +48,8 @@ describe('ProcessingService', () => {
 
   afterEach(() => {
     jest.clearAllMocks();
-    // Reset lock state
-
-    (service as { isProcessing: boolean }).isProcessing = false;
+    // Reset lock state for unit test cleanup
+    (service as any)['isProcessing'] = false;
   });
 
   describe('executeProcesses', () => {
@@ -189,7 +188,8 @@ describe('ProcessingService', () => {
 
       await service.executeProcesses(1);
 
-      expect((service as { isProcessing: boolean }).isProcessing).toBe(false);
+      // @ts-expect-error: Accessing private isProcessing for test verification
+      expect(service.isProcessing).toBe(false);
     });
 
     it('should release lock after error', async () => {
@@ -198,7 +198,8 @@ describe('ProcessingService', () => {
 
       await expect(service.executeProcesses(1)).rejects.toThrow(error);
 
-      expect((service as { isProcessing: boolean }).isProcessing).toBe(false);
+      // @ts-expect-error: Accessing private isProcessing for test verification
+      expect(service.isProcessing).toBe(false);
     });
 
     it('should stop further processes if process 1 fails', async () => {

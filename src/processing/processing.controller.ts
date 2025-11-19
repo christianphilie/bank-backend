@@ -72,14 +72,22 @@ export class ProcessingController {
   }
 
   @Get('status')
-  @ApiOperation({ summary: 'Get processing status' })
+  @ApiOperation({
+    summary: 'Get processing status',
+    description:
+      'Returns the current processing status. Use this endpoint to check if a process is currently running before triggering a new one.',
+  })
   @ApiResponse({
     status: 200,
     description: 'Processing status',
     schema: {
       type: 'object',
       properties: {
-        isProcessing: { type: 'boolean' },
+        isProcessing: {
+          type: 'boolean',
+          example: false,
+          description: 'Whether a process is currently running',
+        },
       },
     },
   })

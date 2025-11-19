@@ -4,6 +4,12 @@ import { Repository, DataSource } from 'typeorm';
 import { Person } from '../../persons/person.entity';
 import { BankAccount } from '../../accounts/bank-account.entity';
 
+/**
+ * Service for Process 3: Calculate maximum loan amount for each person.
+ * Calculates the maximum amount a person can borrow from their friends.
+ * Only friends with positive netWorth can lend money, and only if they have
+ * more than the person. Uses netWorth values calculated by Process 2.
+ */
 @Injectable()
 export class Process3Service {
   private readonly BATCH_SIZE = 1000;
@@ -16,6 +22,13 @@ export class Process3Service {
     private dataSource: DataSource,
   ) {}
 
+  /**
+   * Executes Process 3: Calculates maximum loan amount for each person.
+   * Processes persons in batches of 1000. For each person, calculates the sum
+   * of loanable amounts from friends. Uses epsilon comparison to avoid unnecessary
+   * updates due to floating-point precision issues.
+   * @returns Object containing counts of processed persons and updated max loan values
+   */
   async execute(): Promise<{
     processedPersons: number;
     updatedMaxLoan: number;

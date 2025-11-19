@@ -9,14 +9,22 @@ export class AccountsController {
   constructor(private readonly accountsService: AccountsService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Get all bank accounts' })
+  @ApiOperation({
+    summary: 'Get all bank accounts',
+    description:
+      'Returns a list of all bank accounts with their owner information and transactions, ordered by IBAN.',
+  })
   @ApiResponse({ status: 200, type: [AccountResponseDto] })
   findAll() {
     return this.accountsService.findAll();
   }
 
   @Get(':iban')
-  @ApiOperation({ summary: 'Get a bank account by IBAN' })
+  @ApiOperation({
+    summary: 'Get a bank account by IBAN',
+    description:
+      'Returns a bank account with its owner information and all transactions. Transactions are ordered by ID (newest first).',
+  })
   @ApiParam({
     name: 'iban',
     description: 'IBAN of the bank account',
