@@ -6,13 +6,11 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Person } from '../../src/persons/person.entity';
 import { BankAccount } from '../../src/accounts/bank-account.entity';
-import { Transaction } from '../../src/accounts/transaction.entity';
 
 describe('Accounts Integration Tests', () => {
   let app: INestApplication;
   let accountRepository: Repository<BankAccount>;
   let personRepository: Repository<Person>;
-  let transactionRepository: Repository<Transaction>;
   let testPerson: Person;
   let testAccount: BankAccount;
   let testAccount2: BankAccount;
@@ -37,9 +35,6 @@ describe('Accounts Integration Tests', () => {
     );
     personRepository = moduleFixture.get<Repository<Person>>(
       getRepositoryToken(Person),
-    );
-    transactionRepository = moduleFixture.get<Repository<Transaction>>(
-      getRepositoryToken(Transaction),
     );
   });
 
@@ -164,4 +159,3 @@ describe('Accounts Integration Tests', () => {
     });
   });
 });
-

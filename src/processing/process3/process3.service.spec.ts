@@ -7,7 +7,6 @@ import { BankAccount } from '../../accounts/bank-account.entity';
 
 describe('Process3Service', () => {
   let service: Process3Service;
-  let personRepository: Repository<Person>;
 
   const mockPersonRepository = {
     find: jest.fn(),
@@ -77,7 +76,7 @@ describe('Process3Service', () => {
         .mockResolvedValueOnce([]);
       mockPersonRepository.save.mockResolvedValue([person]);
 
-      const result = await service.execute();
+      await service.execute();
 
       expect(person.maxLoan).toBe(0);
     });
@@ -93,7 +92,7 @@ describe('Process3Service', () => {
         .mockResolvedValueOnce([]);
       mockPersonRepository.save.mockResolvedValue([person]);
 
-      const result = await service.execute();
+      await service.execute();
 
       expect(person.maxLoan).toBe(0);
     });
@@ -109,7 +108,7 @@ describe('Process3Service', () => {
         .mockResolvedValueOnce([]);
       mockPersonRepository.save.mockResolvedValue([person]);
 
-      const result = await service.execute();
+      await service.execute();
 
       expect(person.maxLoan).toBe(0);
     });
@@ -169,7 +168,7 @@ describe('Process3Service', () => {
         .mockResolvedValueOnce([]);
       mockPersonRepository.save.mockResolvedValue([person]);
 
-      const result = await service.execute();
+      await service.execute();
 
       expect(person.maxLoan).toBe(0);
     });
@@ -338,4 +337,3 @@ describe('Process3Service', () => {
     return person;
   }
 });
-

@@ -7,7 +7,6 @@ import { BankAccount } from './bank-account.entity';
 
 describe('AccountsService', () => {
   let service: AccountsService;
-  let repository: Repository<BankAccount>;
 
   const mockRepository = {
     find: jest.fn(),
@@ -105,4 +104,3 @@ describe('AccountsService', () => {
     return account;
   }
 });
-

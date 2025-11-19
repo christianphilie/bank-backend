@@ -2,14 +2,9 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import request from 'supertest';
 import { AppModule } from '../../src/app.module';
-import { ProcessingService } from '../../src/processing/processing.service';
-import { Process1Service } from '../../src/processing/process1/process1.service';
-import { Process2Service } from '../../src/processing/process2/process2.service';
-import { Process3Service } from '../../src/processing/process3/process3.service';
 
 describe('Webhook Integration Tests', () => {
   let app: INestApplication;
-  let processingService: ProcessingService;
 
   beforeEach(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -25,8 +20,6 @@ describe('Webhook Integration Tests', () => {
       }),
     );
     await app.init();
-
-    processingService = moduleFixture.get<ProcessingService>(ProcessingService);
   });
 
   afterEach(async () => {
@@ -44,9 +37,15 @@ describe('Webhook Integration Tests', () => {
         expect(response.body).toHaveProperty('success', true);
         expect(response.body).toHaveProperty('executedProcesses', [1]);
         expect(response.body.results).toHaveProperty('process1');
-        expect(response.body.results.process1).toHaveProperty('processedAccounts');
-        expect(response.body.results.process1).toHaveProperty('updatedBalances');
-        expect(response.body.results.process1).toHaveProperty('processedTransactions');
+        expect(response.body.results.process1).toHaveProperty(
+          'processedAccounts',
+        );
+        expect(response.body.results.process1).toHaveProperty(
+          'updatedBalances',
+        );
+        expect(response.body.results.process1).toHaveProperty(
+          'processedTransactions',
+        );
       });
 
       it('should execute processes 1 and 2 successfully', async () => {
@@ -59,8 +58,12 @@ describe('Webhook Integration Tests', () => {
         expect(response.body).toHaveProperty('executedProcesses', [1, 2]);
         expect(response.body.results).toHaveProperty('process1');
         expect(response.body.results).toHaveProperty('process2');
-        expect(response.body.results.process2).toHaveProperty('processedPersons');
-        expect(response.body.results.process2).toHaveProperty('updatedNetWorth');
+        expect(response.body.results.process2).toHaveProperty(
+          'processedPersons',
+        );
+        expect(response.body.results.process2).toHaveProperty(
+          'updatedNetWorth',
+        );
       });
 
       it('should execute all processes (1, 2, 3) successfully', async () => {
@@ -74,7 +77,9 @@ describe('Webhook Integration Tests', () => {
         expect(response.body.results).toHaveProperty('process1');
         expect(response.body.results).toHaveProperty('process2');
         expect(response.body.results).toHaveProperty('process3');
-        expect(response.body.results.process3).toHaveProperty('processedPersons');
+        expect(response.body.results.process3).toHaveProperty(
+          'processedPersons',
+        );
         expect(response.body.results.process3).toHaveProperty('updatedMaxLoan');
       });
 
@@ -224,4 +229,3 @@ describe('Webhook Integration Tests', () => {
     });
   });
 });
-

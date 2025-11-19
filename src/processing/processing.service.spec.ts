@@ -7,9 +7,6 @@ import { Process3Service } from './process3/process3.service';
 
 describe('ProcessingService', () => {
   let service: ProcessingService;
-  let process1Service: Process1Service;
-  let process2Service: Process2Service;
-  let process3Service: Process3Service;
 
   const mockProcess1Service = {
     execute: jest.fn(),
@@ -43,9 +40,6 @@ describe('ProcessingService', () => {
     }).compile();
 
     service = module.get<ProcessingService>(ProcessingService);
-    process1Service = module.get<Process1Service>(Process1Service);
-    process2Service = module.get<Process2Service>(Process2Service);
-    process3Service = module.get<Process3Service>(Process3Service);
 
     // Suppress logger output during tests
     jest.spyOn(Logger.prototype, 'log').mockImplementation();
@@ -55,7 +49,8 @@ describe('ProcessingService', () => {
   afterEach(() => {
     jest.clearAllMocks();
     // Reset lock state
-    (service as any).isProcessing = false;
+
+    (service as { isProcessing: boolean }).isProcessing = false;
   });
 
   describe('executeProcesses', () => {
@@ -73,9 +68,9 @@ describe('ProcessingService', () => {
       expect(result.results.process1).toBeDefined();
       expect(result.results.process2).toBeUndefined();
       expect(result.results.process3).toBeUndefined();
-      expect(process1Service.execute).toHaveBeenCalledTimes(1);
-      expect(process2Service.execute).not.toHaveBeenCalled();
-      expect(process3Service.execute).not.toHaveBeenCalled();
+      expect(mockProcess1Service.execute).toHaveBeenCalledTimes(1);
+      expect(mockProcess2Service.execute).not.toHaveBeenCalled();
+      expect(mockProcess3Service.execute).not.toHaveBeenCalled();
     });
 
     it('should execute processes 1 and 2 when processId = 2', async () => {
@@ -96,9 +91,9 @@ describe('ProcessingService', () => {
       expect(result.results.process1).toBeDefined();
       expect(result.results.process2).toBeDefined();
       expect(result.results.process3).toBeUndefined();
-      expect(process1Service.execute).toHaveBeenCalledTimes(1);
-      expect(process2Service.execute).toHaveBeenCalledTimes(1);
-      expect(process3Service.execute).not.toHaveBeenCalled();
+      expect(mockProcess1Service.execute).toHaveBeenCalledTimes(1);
+      expect(mockProcess2Service.execute).toHaveBeenCalledTimes(1);
+      expect(mockProcess3Service.execute).not.toHaveBeenCalled();
     });
 
     it('should execute all processes sequentially when processId = 3', async () => {
@@ -123,35 +118,35 @@ describe('ProcessingService', () => {
       expect(result.results.process1).toBeDefined();
       expect(result.results.process2).toBeDefined();
       expect(result.results.process3).toBeDefined();
-      expect(process1Service.execute).toHaveBeenCalledTimes(1);
-      expect(process2Service.execute).toHaveBeenCalledTimes(1);
-      expect(process3Service.execute).toHaveBeenCalledTimes(1);
+      expect(mockProcess1Service.execute).toHaveBeenCalledTimes(1);
+      expect(mockProcess2Service.execute).toHaveBeenCalledTimes(1);
+      expect(mockProcess3Service.execute).toHaveBeenCalledTimes(1);
     });
 
     it('should execute processes in correct order (1 → 2 → 3)', async () => {
       const callOrder: number[] = [];
 
-      mockProcess1Service.execute.mockImplementation(async () => {
+      mockProcess1Service.execute.mockImplementation(() => {
         callOrder.push(1);
-        return {
+        return Promise.resolve({
           processedAccounts: 10,
           updatedBalances: 5,
           processedTransactions: 20,
-        };
+        });
       });
-      mockProcess2Service.execute.mockImplementation(async () => {
+      mockProcess2Service.execute.mockImplementation(() => {
         callOrder.push(2);
-        return {
+        return Promise.resolve({
           processedPersons: 20,
           updatedNetWorth: 10,
-        };
+        });
       });
-      mockProcess3Service.execute.mockImplementation(async () => {
+      mockProcess3Service.execute.mockImplementation(() => {
         callOrder.push(3);
-        return {
+        return Promise.resolve({
           processedPersons: 20,
           updatedMaxLoan: 8,
-        };
+        });
       });
 
       await service.executeProcesses(3);
@@ -194,7 +189,7 @@ describe('ProcessingService', () => {
 
       await service.executeProcesses(1);
 
-      expect((service as any).isProcessing).toBe(false);
+      expect((service as { isProcessing: boolean }).isProcessing).toBe(false);
     });
 
     it('should release lock after error', async () => {
@@ -203,7 +198,7 @@ describe('ProcessingService', () => {
 
       await expect(service.executeProcesses(1)).rejects.toThrow(error);
 
-      expect((service as any).isProcessing).toBe(false);
+      expect((service as { isProcessing: boolean }).isProcessing).toBe(false);
     });
 
     it('should stop further processes if process 1 fails', async () => {
@@ -212,9 +207,9 @@ describe('ProcessingService', () => {
 
       await expect(service.executeProcesses(3)).rejects.toThrow(error);
 
-      expect(process1Service.execute).toHaveBeenCalledTimes(1);
-      expect(process2Service.execute).not.toHaveBeenCalled();
-      expect(process3Service.execute).not.toHaveBeenCalled();
+      expect(mockProcess1Service.execute).toHaveBeenCalledTimes(1);
+      expect(mockProcess2Service.execute).not.toHaveBeenCalled();
+      expect(mockProcess3Service.execute).not.toHaveBeenCalled();
     });
 
     it('should stop process 3 if process 2 fails', async () => {
@@ -228,9 +223,9 @@ describe('ProcessingService', () => {
 
       await expect(service.executeProcesses(3)).rejects.toThrow(error);
 
-      expect(process1Service.execute).toHaveBeenCalledTimes(1);
-      expect(process2Service.execute).toHaveBeenCalledTimes(1);
-      expect(process3Service.execute).not.toHaveBeenCalled();
+      expect(mockProcess1Service.execute).toHaveBeenCalledTimes(1);
+      expect(mockProcess2Service.execute).toHaveBeenCalledTimes(1);
+      expect(mockProcess3Service.execute).not.toHaveBeenCalled();
     });
 
     it('should log errors correctly', async () => {
@@ -288,4 +283,3 @@ describe('ProcessingService', () => {
     });
   });
 });
-

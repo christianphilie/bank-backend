@@ -1,17 +1,15 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { Repository, DataSource, QueryRunner } from 'typeorm';
+import { DataSource } from 'typeorm';
 import { Process1Service } from './process1.service';
 import { BankAccount } from '../../accounts/bank-account.entity';
 import { Transaction } from '../../accounts/transaction.entity';
 
 describe('Process1Service', () => {
   let service: Process1Service;
-  let accountRepository: Repository<BankAccount>;
-  let transactionRepository: Repository<Transaction>;
-  let dataSource: DataSource;
-  let queryRunner: QueryRunner;
-  let manager: any;
+  let manager: {
+    update: jest.Mock;
+  };
 
   const mockAccountRepository = {
     find: jest.fn(),
@@ -30,19 +28,13 @@ describe('Process1Service', () => {
       update: jest.fn().mockResolvedValue({ affected: 1 }),
     };
 
-    queryRunner = {
-      connect: jest.fn(),
-      startTransaction: jest.fn(),
-      commitTransaction: jest.fn(),
-      rollbackTransaction: jest.fn(),
-      release: jest.fn(),
-    } as any;
-
     mockDataSource.transaction = jest
       .fn()
-      .mockImplementation(async (callback) => {
-        return callback(manager);
-      });
+      .mockImplementation(
+        async (callback: (mgr: typeof manager) => Promise<unknown>) => {
+          return callback(manager);
+        },
+      );
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -63,13 +55,6 @@ describe('Process1Service', () => {
     }).compile();
 
     service = module.get<Process1Service>(Process1Service);
-    accountRepository = module.get<Repository<BankAccount>>(
-      getRepositoryToken(BankAccount),
-    );
-    transactionRepository = module.get<Repository<Transaction>>(
-      getRepositoryToken(Transaction),
-    );
-    dataSource = module.get<DataSource>(DataSource);
   });
 
   afterEach(() => {
@@ -169,7 +154,9 @@ describe('Process1Service', () => {
         }),
       };
 
-      mockTransactionRepository.createQueryBuilder.mockReturnValue(queryBuilder);
+      mockTransactionRepository.createQueryBuilder.mockReturnValue(
+        queryBuilder,
+      );
       mockAccountRepository.find
         .mockResolvedValueOnce([account])
         .mockResolvedValueOnce([]);
@@ -200,7 +187,9 @@ describe('Process1Service', () => {
         }),
       };
 
-      mockTransactionRepository.createQueryBuilder.mockReturnValue(queryBuilder);
+      mockTransactionRepository.createQueryBuilder.mockReturnValue(
+        queryBuilder,
+      );
       mockAccountRepository.find
         .mockResolvedValueOnce([account])
         .mockResolvedValueOnce([]);
@@ -320,7 +309,9 @@ describe('Process1Service', () => {
         }),
       };
 
-      mockTransactionRepository.createQueryBuilder.mockReturnValue(queryBuilder);
+      mockTransactionRepository.createQueryBuilder.mockReturnValue(
+        queryBuilder,
+      );
       mockAccountRepository.find
         .mockResolvedValueOnce([account])
         .mockResolvedValueOnce([]);
@@ -379,7 +370,9 @@ describe('Process1Service', () => {
         }),
       };
 
-      mockTransactionRepository.createQueryBuilder.mockReturnValue(queryBuilder);
+      mockTransactionRepository.createQueryBuilder.mockReturnValue(
+        queryBuilder,
+      );
       mockAccountRepository.find
         .mockResolvedValueOnce([account])
         .mockResolvedValueOnce([]);
@@ -404,7 +397,9 @@ describe('Process1Service', () => {
         }),
       };
 
-      mockTransactionRepository.createQueryBuilder.mockReturnValue(queryBuilder);
+      mockTransactionRepository.createQueryBuilder.mockReturnValue(
+        queryBuilder,
+      );
       mockAccountRepository.find
         .mockResolvedValueOnce([account])
         .mockResolvedValueOnce([]);
@@ -430,4 +425,3 @@ describe('Process1Service', () => {
     return account;
   }
 });
-

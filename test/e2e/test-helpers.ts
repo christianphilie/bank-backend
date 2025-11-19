@@ -173,8 +173,10 @@ export async function seedTestData(
   const friendshipsCreated = new Set<string>();
   let friendshipCount = 0;
   while (friendshipCount < friendships) {
-    const person1 = savedPersons[Math.floor(Math.random() * savedPersons.length)];
-    const person2 = savedPersons[Math.floor(Math.random() * savedPersons.length)];
+    const person1 =
+      savedPersons[Math.floor(Math.random() * savedPersons.length)];
+    const person2 =
+      savedPersons[Math.floor(Math.random() * savedPersons.length)];
     if (person1.id !== person2.id) {
       const friendshipKey = [person1.id, person2.id].sort().join('-');
       if (!friendshipsCreated.has(friendshipKey)) {
@@ -253,4 +255,3 @@ export async function addTestTransactions(
   }
   await accountRepository.save(accounts);
 }
-

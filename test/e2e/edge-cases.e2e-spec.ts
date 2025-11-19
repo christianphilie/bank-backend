@@ -65,7 +65,7 @@ describe('E2E Edge Case Tests', () => {
       const savedPerson = await personRepository.save(person);
 
       // 2. Process 2 ausführen → netWorth = 0
-      const process2Response = await request(app.getHttpServer())
+      await request(app.getHttpServer())
         .post('/webhook/process')
         .send({ processId: 2 })
         .expect(200);
@@ -111,7 +111,7 @@ describe('E2E Edge Case Tests', () => {
         .expect(200);
 
       // 3. Process 3 ausführen → maxLoan = 0
-      const process3Response = await request(app.getHttpServer())
+      await request(app.getHttpServer())
         .post('/webhook/process')
         .send({ processId: 3 })
         .expect(200);
@@ -153,7 +153,9 @@ describe('E2E Edge Case Tests', () => {
         .get(`/persons/${savedPerson.id}`)
         .expect(200);
 
-      expect(parseFloat(personResponse.body.netWorth.toString())).toBeLessThan(0);
+      expect(parseFloat(personResponse.body.netWorth.toString())).toBeLessThan(
+        0,
+      );
 
       // 3. Process 3 ausführen → maxLoan basierend auf Freunden mit positivem netWorth
       await request(app.getHttpServer())
@@ -214,8 +216,11 @@ describe('E2E Edge Case Tests', () => {
         .expect(200);
 
       expect(friends1.body.length).toBe(1);
+
       expect(friends2.body.length).toBe(1);
+
       expect(friends1.body[0].id).toBe(savedPerson2.id);
+
       expect(friends2.body[0].id).toBe(savedPerson1.id);
     });
   });
@@ -264,10 +269,14 @@ describe('E2E Edge Case Tests', () => {
         .expect(200);
 
       // 4. updatedBalances = 0 (weil Balance sich nicht geändert hat)
+
       expect(process1Response.body.results.process1.updatedBalances).toBe(0);
 
       // 5. processedTransactions = 2 (weil 2 Transaktionen verarbeitet wurden)
-      expect(process1Response.body.results.process1.processedTransactions).toBe(2);
+
+      expect(process1Response.body.results.process1.processedTransactions).toBe(
+        2,
+      );
 
       // Verify balance is still 1000
       const accountResponse = await request(app.getHttpServer())
@@ -278,4 +287,3 @@ describe('E2E Edge Case Tests', () => {
     });
   });
 });
-

@@ -69,8 +69,13 @@ describe('E2E Workflow Tests', () => {
         .send({ processId: 1 })
         .expect(200);
 
-      expect(process1Response.body.results.process1.processedAccounts).toBeGreaterThan(0);
-      expect(process1Response.body.results.process1.processedTransactions).toBeGreaterThan(0);
+      expect(
+        process1Response.body.results.process1.processedAccounts,
+      ).toBeGreaterThan(0);
+
+      expect(
+        process1Response.body.results.process1.processedTransactions,
+      ).toBeGreaterThan(0);
 
       // 3. Process 2 ausführen → Nettovermögen berechnen
       const process2Response = await request(app.getHttpServer())
@@ -78,7 +83,9 @@ describe('E2E Workflow Tests', () => {
         .send({ processId: 2 })
         .expect(200);
 
-      expect(process2Response.body.results.process2.processedPersons).toBeGreaterThan(0);
+      expect(
+        process2Response.body.results.process2.processedPersons,
+      ).toBeGreaterThan(0);
 
       // 4. Process 3 ausführen → Maximaler Leihbetrag berechnen
       const process3Response = await request(app.getHttpServer())
@@ -86,7 +93,9 @@ describe('E2E Workflow Tests', () => {
         .send({ processId: 3 })
         .expect(200);
 
-      expect(process3Response.body.results.process3.processedPersons).toBeGreaterThan(0);
+      expect(
+        process3Response.body.results.process3.processedPersons,
+      ).toBeGreaterThan(0);
 
       // 5. Neue Transaktionen hinzufügen
       await addTestTransactions(
@@ -101,16 +110,18 @@ describe('E2E Workflow Tests', () => {
         .send({ processId: 1 })
         .expect(200);
 
-      expect(process1Response2.body.results.process1.processedTransactions).toBeGreaterThan(0);
+      expect(
+        process1Response2.body.results.process1.processedTransactions,
+      ).toBeGreaterThan(0);
 
       // 7. Process 2 erneut ausführen → Nettovermögen aktualisieren
-      const process2Response2 = await request(app.getHttpServer())
+      await request(app.getHttpServer())
         .post('/webhook/process')
         .send({ processId: 2 })
         .expect(200);
 
       // 8. Process 3 erneut ausführen → Maximaler Leihbetrag aktualisieren
-      const process3Response2 = await request(app.getHttpServer())
+      await request(app.getHttpServer())
         .post('/webhook/process')
         .send({ processId: 3 })
         .expect(200);
@@ -140,9 +151,15 @@ describe('E2E Workflow Tests', () => {
       expect(response.body.results).toHaveProperty('process3');
 
       // 4. Verifizieren, dass Ergebnisse korrekt sind
-      expect(response.body.results.process1.processedAccounts).toBeGreaterThan(0);
-      expect(response.body.results.process2.processedPersons).toBeGreaterThan(0);
-      expect(response.body.results.process3.processedPersons).toBeGreaterThan(0);
+      expect(response.body.results.process1.processedAccounts).toBeGreaterThan(
+        0,
+      );
+      expect(response.body.results.process2.processedPersons).toBeGreaterThan(
+        0,
+      );
+      expect(response.body.results.process3.processedPersons).toBeGreaterThan(
+        0,
+      );
     }, 60000);
   });
 
@@ -162,7 +179,9 @@ describe('E2E Workflow Tests', () => {
         .send({ processId: 1 })
         .expect(200);
 
-      expect(process1Response1.body.results.process1.updatedBalances).toBeGreaterThan(0);
+      expect(
+        process1Response1.body.results.process1.updatedBalances,
+      ).toBeGreaterThan(0);
 
       // 3. Process 1 erneut ausführen → updatedBalances = 0
       const process1Response2 = await request(app.getHttpServer())
@@ -178,7 +197,9 @@ describe('E2E Workflow Tests', () => {
         .send({ processId: 2 })
         .expect(200);
 
-      expect(process2Response1.body.results.process2.updatedNetWorth).toBeGreaterThan(0);
+      expect(
+        process2Response1.body.results.process2.updatedNetWorth,
+      ).toBeGreaterThan(0);
 
       // 5. Process 2 erneut ausführen → updatedNetWorth = 0
       const process2Response2 = await request(app.getHttpServer())
@@ -194,7 +215,9 @@ describe('E2E Workflow Tests', () => {
         .send({ processId: 3 })
         .expect(200);
 
-      expect(process3Response1.body.results.process3.updatedMaxLoan).toBeGreaterThan(0);
+      expect(
+        process3Response1.body.results.process3.updatedMaxLoan,
+      ).toBeGreaterThan(0);
 
       // 7. Process 3 erneut ausführen → updatedMaxLoan = 0
       const process3Response2 = await request(app.getHttpServer())
@@ -206,4 +229,3 @@ describe('E2E Workflow Tests', () => {
     }, 60000);
   });
 });
-

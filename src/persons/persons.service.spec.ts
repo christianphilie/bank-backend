@@ -7,7 +7,6 @@ import { Person } from './person.entity';
 
 describe('PersonsService', () => {
   let service: PersonsService;
-  let repository: Repository<Person>;
 
   const mockRepository = {
     find: jest.fn(),
@@ -165,4 +164,3 @@ describe('PersonsService', () => {
     return person;
   }
 });
-
