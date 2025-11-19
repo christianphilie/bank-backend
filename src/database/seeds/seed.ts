@@ -66,10 +66,12 @@ async function seed(size: 'small' | 'medium' | 'large') {
   const accountRepository = dataSource.getRepository(BankAccount);
   const transactionRepository = dataSource.getRepository(Transaction);
 
-  // Clear existing data
+  // Clear existing data (in correct order to respect foreign keys)
   console.log('Clearing existing data...');
   await transactionRepository.createQueryBuilder().delete().execute();
   await accountRepository.createQueryBuilder().delete().execute();
+  // Clear friendships join table first
+  await dataSource.query('DELETE FROM person_friends');
   await personRepository.createQueryBuilder().delete().execute();
   console.log('Existing data cleared');
 
