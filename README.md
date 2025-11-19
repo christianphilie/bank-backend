@@ -93,9 +93,6 @@ Hier können alle Endpunkte interaktiv getestet werden.
 - `GET /persons/:id` - Person mit Konten, Nettovermögen und maxLoan
 - `GET /persons/:id/friends` - Freunde einer Person
 - `GET /persons/:id/max-loan` - Maximaler Leihbetrag von Freunden
-- `POST /persons` - Person erstellen
-- `PATCH /persons/:id` - Person aktualisieren
-- `DELETE /persons/:id` - Person löschen
 
 ### Bankkonten
 
