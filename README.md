@@ -65,7 +65,14 @@ Die drei Prozesse werden über einen Webhook-Endpunkt ausgelöst und müssen seq
    docker-compose up -d
    ```
 
-5. **Mock-Daten einfügen (optional)**
+5. **Datenbankmodell synchronisieren**
+   ```bash
+   yarn start
+   ```
+   
+   Die Anwendung startet und TypeORM synchronisiert automatisch das Datenbankmodell. Sobald die Meldung "Application is running on: http://localhost:3000" erscheint, können Sie die Anwendung mit `Ctrl+C` beenden. Das Datenbankmodell ist nun erstellt und bereit für das Seeding.
+
+6. **Mock-Daten einfügen (optional)**
    ```bash
    # Small: 10 Personen, 20 Konten, 500 Transaktionen, 15 Freundschaften
    yarn seed:small
@@ -82,7 +89,7 @@ Die drei Prozesse werden über einen Webhook-Endpunkt ausgelöst und müssen seq
    yarn seed:add-transactions:large    # 100 Transaktionen pro Konto
    ```
 
-6. **Anwendung starten**
+7. **Anwendung starten**
    ```bash
    # Development Mode
    yarn start:dev
