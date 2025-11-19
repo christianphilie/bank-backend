@@ -1,98 +1,279 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Bank Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Backend-Anwendung für die Verarbeitung von Bankdaten mit drei sequenziellen Prozessen zur Berechnung von Kontoständen, Nettovermögen und maximalen Leihbeträgen.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Tech-Stack
 
-## Description
+- **Framework**: NestJS
+- **ORM**: TypeORM
+- **Datenbank**: PostgreSQL 16
+- **API-Dokumentation**: Swagger/OpenAPI
+- **Container**: Docker Compose
+- **Paketmanager**: Yarn
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Features
 
-## Project setup
+- **Personen-Verwaltung**: CRUD-Operationen für Personen mit Freundschaftsbeziehungen
+- **Bankkonten-Verwaltung**: Abfrage von Konten und Transaktionen
+- **Automatische Prozesse**: 
+  - Prozess 1: Kontostand-Update basierend auf neuen Transaktionen
+  - Prozess 2: Nettovermögen-Berechnung pro Person
+  - Prozess 3: Maximaler Leihbetrag von Freunden
+- **Webhook-Endpunkt**: Ausführung der Prozesse über HTTP-Webhook
+- **Mock-Daten**: Seeder mit drei Größenstufen für Tests
 
-```bash
-$ yarn install
+## Voraussetzungen
+
+- Node.js (v18 oder höher)
+- Yarn
+- Docker und Docker Compose
+
+## Installation
+
+1. **Repository klonen**
+   ```bash
+   git clone <repository-url>
+   cd bank-backend
+   ```
+
+2. **Dependencies installieren**
+   ```bash
+   yarn install
+   ```
+
+3. **Umgebungsvariablen konfigurieren**
+   ```bash
+   cp .env.example .env
+   ```
+   
+   Die Standard-Konfiguration in `.env` sollte für lokale Entwicklung ausreichen.
+
+4. **PostgreSQL starten**
+   ```bash
+   docker-compose up -d
+   ```
+
+5. **Mock-Daten einfügen (optional)**
+   ```bash
+   # Small: 10 Personen, 20 Konten, 1.000 Transaktionen
+   yarn seed:small
+   
+   # Medium: 100 Personen, 200 Konten, 10.000 Transaktionen
+   yarn seed:medium
+   
+   # Large: 5.000 Personen, 10.000 Konten, 500.000 Transaktionen
+   yarn seed:large
+   ```
+
+6. **Anwendung starten**
+   ```bash
+   # Development Mode
+   yarn start:dev
+   
+   # Production Build
+   yarn build
+   yarn start:prod
+   ```
+
+Die Anwendung läuft standardmäßig auf `http://localhost:3000`.
+
+## API-Dokumentation
+
+Nach dem Start der Anwendung ist die Swagger-UI unter folgender URL verfügbar:
+
+**http://localhost:3000/api**
+
+Hier können alle Endpunkte interaktiv getestet werden.
+
+## API-Endpunkte
+
+### Personen
+
+- `GET /persons` - Liste aller Personen
+- `GET /persons/:id` - Person mit Konten, Nettovermögen und maxLoan
+- `GET /persons/:id/friends` - Freunde einer Person
+- `GET /persons/:id/max-loan` - Maximaler Leihbetrag von Freunden
+- `POST /persons` - Person erstellen
+- `PATCH /persons/:id` - Person aktualisieren
+- `DELETE /persons/:id` - Person löschen
+
+### Bankkonten
+
+- `GET /accounts` - Liste aller Konten
+- `GET /accounts/:iban` - Konto-Details mit Transaktionen
+
+### Webhook / Prozess-Ausführung
+
+- `POST /webhook/process` - Führt Prozesse aus
+  - Body: `{ "processId": 1-3 }`
+  - Führt Prozesse 1 bis `processId` sequenziell aus
+  - Beispiel: `processId: 3` führt Prozess 1, 2 und 3 aus
+- `GET /webhook/status` - Status der Verarbeitung
+
+## Prozesse
+
+### Prozess 1: Kontostand-Update
+
+Aktualisiert die Kontostände aller Bankkonten basierend auf neuen Transaktionen.
+
+- Verwendet `lastProcessedTransactionId` pro Konto für effiziente Identifikation neuer Transaktionen
+- Batch-Verarbeitung: 1000 Konten pro Batch
+- Atomare Updates mit TypeORM Transactions
+- Nutzt Index `(iban, id)` auf Transactions für Performance
+
+### Prozess 2: Nettovermögen-Berechnung
+
+Berechnet das Nettovermögen jeder Person (Summe aller Kontostände).
+
+- Aggregation in der Datenbank: `SUM(balance) GROUP BY ownerId`
+- Batch-Verarbeitung: 1000 Personen pro Batch
+- Speichert Ergebnis in `Person.netWorth` für Performance
+
+### Prozess 3: Maximaler Leihbetrag
+
+Berechnet den maximalen Betrag, den eine Person von ihren Freunden leihen kann.
+
+- **Leihen-Definition**: Wenn ein Freund einen höheren Kontostand hat, kann die Differenz geliehen werden
+- Nutzt `netWorth` aus Prozess 2 (optimiert)
+- Batch-Verarbeitung: 1000 Personen pro Batch
+- Speichert Ergebnis in `Person.maxLoan` für schnelle API-Abfrage
+
+**Wichtig**: Die Prozesse müssen sequenziell ausgeführt werden (1 → 2 → 3), da jeder Prozess die Ergebnisse des vorherigen benötigt.
+
+## Datenmodell
+
+### Transaktions-Modell
+
+Transaktionen betreffen immer **ein "unseres" Bankkonto** und **ein "fremdes" Bankkonto** (nicht in unserer Datenbank).
+
+**Interne Transaktionen** zwischen "unseren" Konten werden als **zwei separate Transaktionen** modelliert:
+- Transaktion A→B: Betrag von Konto A zu Konto B
+- Transaktion B→A: Negativer Betrag von Konto B zu Konto A
+
+Diese Modellierung ermöglicht eine universelle Lösung für alle Transaktionstypen.
+
+### Entitäten
+
+- **Person**: UUID, Name, E-Mail, Nettovermögen, Maximaler Leihbetrag, Freundschaften (ManyToMany)
+- **BankAccount**: UUID (Primary Key), IBAN (unique), Kontostand, `lastProcessedTransactionId`, Owner (Person)
+- **Transaction**: ID (auto-increment), `accountId` (FK), IBAN (redundant für Performance-Index), `otherIban`, Betrag, Zeitstempel
+
+### Freundschaften
+
+Freundschaften sind **bidirektional** und werden als ManyToMany-Beziehung zwischen Personen modelliert. Es gibt keine Multi-Level-Graphen - nur direkte Freundschaftsbeziehungen.
+
+## Datenbank-Setup
+
+Die Anwendung verwendet aktuell `synchronize: true` für die automatische Schema-Erstellung. Dies ist für die Entwicklung praktisch, wird aber später durch Migrations ersetzt, sobald das Datenmodell stabil ist.
+
+### Indizes
+
+- `(iban, id)` auf Transactions - kritisch für Prozess 1
+- `iban` unique Index auf BankAccount
+- `ownerId` Index auf BankAccount
+
+## Performance-Optimierungen
+
+- **Batch-Verarbeitung**: Alle Prozesse verwenden Batch-Größen von 1000 Einträgen
+- **Query-Optimierungen**: JOINs statt N+1 Queries, Aggregationen in der Datenbank
+- **Indizes**: Strategisch platzierte Indizes für kritische Queries
+- **Materialisierte Felder**: `netWorth` und `maxLoan` werden vorberechnet und gespeichert
+
+### Zukünftige Optimierungen
+
+Für größere Datensätze können folgende Optimierungen implementiert werden:
+
+- **Redis-Caching**: Für häufig abgefragte API-Endpunkte
+- **Worker-Pools**: Für parallele Verarbeitung innerhalb der Prozesse
+- **Job-Queue**: Bull/BullMQ für asynchrone Webhook-Verarbeitung
+- **Partitionierung**: Transaktionen-Tabelle nach IBAN oder Datum partitionieren
+- **Read Replicas**: Für Skalierung der Lese-Operationen
+- **Materialisierte Views**: Für komplexe Aggregationen
+
+## Application-Level Lock
+
+Der Webhook-Endpunkt verwendet einen Application-Level Lock, um parallele Ausführung der Prozesse zu verhindern. Wenn ein Prozess bereits läuft, wird ein `409 Conflict` Fehler zurückgegeben.
+
+## Testing
+
+### Manuelles Testen
+
+1. Seeder ausführen: `yarn seed:small`
+2. Anwendung starten: `yarn start:dev`
+3. Swagger UI öffnen: `http://localhost:3000/api`
+4. Endpunkte testen
+
+### Beispiel-Workflow
+
+1. **Mock-Daten erstellen**
+   ```bash
+   yarn seed:small
+   ```
+
+2. **Prozesse ausführen**
+   ```bash
+   # Via Swagger UI oder curl:
+   curl -X POST http://localhost:3000/webhook/process \
+     -H "Content-Type: application/json" \
+     -d '{"processId": 3}'
+   ```
+
+3. **Daten abfragen**
+   ```bash
+   # Alle Personen
+   curl http://localhost:3000/persons
+   
+   # Person mit ID
+   curl http://localhost:3000/persons/{person-id}
+   
+   # Maximaler Leihbetrag
+   curl http://localhost:3000/persons/{person-id}/max-loan
+   ```
+
+## Scripts
+
+- `yarn start` - Startet die Anwendung
+- `yarn start:dev` - Startet die Anwendung im Watch-Mode
+- `yarn build` - Erstellt Production-Build
+- `yarn seed:small` - Erstellt kleine Test-Datenmenge
+- `yarn seed:medium` - Erstellt mittlere Test-Datenmenge
+- `yarn seed:large` - Erstellt große Test-Datenmenge für Performance-Tests
+
+## Projektstruktur
+
+```
+bank-backend/
+├── src/
+│   ├── main.ts                    # Application entry point
+│   ├── app.module.ts              # Root module
+│   ├── config/                     # Konfiguration
+│   │   └── database.config.ts
+│   ├── persons/                    # Personen-Feature
+│   │   ├── person.entity.ts       # Person Entity
+│   │   ├── persons.module.ts
+│   │   ├── persons.controller.ts
+│   │   ├── persons.service.ts
+│   │   └── dto/
+│   ├── accounts/                   # Bankkonten-Feature
+│   │   ├── bank-account.entity.ts  # BankAccount Entity
+│   │   ├── transaction.entity.ts   # Transaction Entity
+│   │   ├── accounts.module.ts
+│   │   ├── accounts.controller.ts
+│   │   ├── accounts.service.ts
+│   │   └── dto/
+│   ├── processing/                 # Prozess-Ausführung
+│   │   ├── processing.module.ts
+│   │   ├── processing.controller.ts
+│   │   ├── processing.service.ts
+│   │   ├── process1/              # Kontostand-Update
+│   │   ├── process2/              # Nettovermögen
+│   │   └── process3/             # Maximaler Leihbetrag
+│   └── database/
+│       └── seeds/                 # Mock-Daten Seeder
+├── docker-compose.yml             # PostgreSQL Container
+└── README.md
 ```
 
-## Compile and run the project
+## Lizenz
 
-```bash
-# development
-$ yarn run start
-
-# watch mode
-$ yarn run start:dev
-
-# production mode
-$ yarn run start:prod
-```
-
-## Run tests
-
-```bash
-# unit tests
-$ yarn run test
-
-# e2e tests
-$ yarn run test:e2e
-
-# test coverage
-$ yarn run test:cov
-```
-
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ yarn install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+UNLICENSED

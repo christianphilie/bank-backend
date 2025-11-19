@@ -7,7 +7,7 @@ import {
   JoinColumn,
   Index,
 } from 'typeorm';
-import { Person } from './person.entity';
+import { Person } from '../persons/person.entity';
 import { Transaction } from './transaction.entity';
 
 @Entity('bank_accounts')

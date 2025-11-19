@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
-import { Person } from '../../../entities/person.entity';
-import { BankAccount } from '../../../entities/bank-account.entity';
+import { Person } from '../../persons/person.entity';
+import { BankAccount } from '../../accounts/bank-account.entity';
 
 @Injectable()
 export class Process2Service {

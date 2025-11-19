@@ -1,7 +1,7 @@
 import { DataSource } from 'typeorm';
-import { Person } from '../../entities/person.entity';
-import { BankAccount } from '../../entities/bank-account.entity';
-import { Transaction } from '../../entities/transaction.entity';
+import { Person } from '../../persons/person.entity';
+import { BankAccount } from '../../accounts/bank-account.entity';
+import { Transaction } from '../../accounts/transaction.entity';
 import { config } from 'dotenv';
 
 config();

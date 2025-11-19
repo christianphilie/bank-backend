@@ -6,7 +6,7 @@ import {
   ManyToMany,
   JoinTable,
 } from 'typeorm';
-import { BankAccount } from './bank-account.entity';
+import { BankAccount } from '../accounts/bank-account.entity';
 
 @Entity('persons')
 export class Person {
