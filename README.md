@@ -1,6 +1,17 @@
 # Bank Backend
 
-Backend-Anwendung für die Verarbeitung von Bankdaten mit drei sequenziellen Prozessen zur Berechnung von Kontoständen, Nettovermögen und maximalen Leihbeträgen.
+## Überblick
+
+Diese Backend-Anwendung dient der automatisierten Verarbeitung von Bankdaten für eine große Anzahl von Nutzern. Sie bietet drei sequenzielle Prozesse, um aktuelle Finanzinformationen zu berechnen und zu aktualisieren.
+
+**Hauptzweck**: Die Anwendung verarbeitet neue Banktransaktionen, berechnet das Nettogesamtvermögen jeder Person und ermittelt, wie viel Geld eine Person maximal von ihren Freunden leihen kann.
+
+**Die drei Prozesse**:
+1. **Kontostand-Update**: Aktualisiert die Kontostände aller Bankkonten basierend auf neuen Transaktionen, die seit dem letzten Verarbeitungslauf hinzugefügt wurden.
+2. **Nettovermögen-Berechnung**: Berechnet für jede Person das Gesamtvermögen (Summe aller ihrer Kontostände) und speichert es für schnelle Abfragen.
+3. **Maximaler Leihbetrag**: Ermittelt für jede Person den maximalen Betrag, den sie von ihren Freunden leihen kann, basierend auf deren verfügbarem Vermögen.
+
+Die drei Prozesse werden über einen Webhook-Endpunkt ausgelöst und müssen sequenziell ausgeführt werden, da jeder Prozess die Ergebnisse des vorherigen benötigt. Die Anwendung bietet außerdem REST-API-Endpunkte zur Abfrage von Personen- und Bankdaten sowie zur Ermittlung von Leihbeträgen.
 
 ## Tech-Stack
 
