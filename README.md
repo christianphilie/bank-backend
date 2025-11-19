@@ -130,10 +130,21 @@ Berechnet das Nettovermögen jeder Person (Summe aller Kontostände).
 
 Berechnet den maximalen Betrag, den eine Person von ihren Freunden leihen kann.
 
-- **Leihen-Definition**: Wenn ein Freund einen höheren Kontostand hat, kann die Differenz geliehen werden
+- **Leihen-Definition**: 
+  - Ein Freund kann nur Geld verleihen, wenn er selbst einen **positiven netWorth** hat
+  - Der Freund muss einen **höheren Kontostand** haben als die Person
+  - Der maximal leihbare Betrag ist das **Minimum** aus:
+    - Der Differenz zwischen Freund und Person (`friendBalance - personBalance`)
+    - Dem, was der Freund tatsächlich hat (`friendBalance`)
 - Nutzt `netWorth` aus Prozess 2 (optimiert)
 - Batch-Verarbeitung: 1000 Personen pro Batch
 - Speichert Ergebnis in `Person.maxLoan` für schnelle API-Abfrage
+
+**Beispiel**: 
+- Person A hat netWorth = -5000
+- Freund B hat netWorth = 1000
+- Differenz = 1000 - (-5000) = 6000
+- Aber Freund B hat nur 1000 → leihbar: `min(6000, 1000) = 1000`
 
 **Wichtig**: Die Prozesse müssen sequenziell ausgeführt werden (1 → 2 → 3), da jeder Prozess die Ergebnisse des vorherigen benötigt.
 

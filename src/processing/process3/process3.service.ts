@@ -80,9 +80,15 @@ export class Process3Service {
       // Use netWorth (already calculated by Process 2)
       const friendBalance = parseFloat(friend.netWorth.toString());
 
-      // If friend has more than person, add the difference
-      if (friendBalance > personBalance) {
-        maxLoan += friendBalance - personBalance;
+      // Friend must have positive netWorth to be able to lend money
+      // And friend must have more than person
+      if (friendBalance > 0 && friendBalance > personBalance) {
+        // Can borrow the difference, but not more than what the friend actually has
+        const loanableAmount = Math.min(
+          friendBalance - personBalance,
+          friendBalance,
+        );
+        maxLoan += loanableAmount;
       }
     }
 
