@@ -102,13 +102,13 @@ async function seed(size: 'small' | 'medium' | 'large') {
     small: {
       persons: 10,
       accountsPerPerson: 2,
-      transactionsPerAccount: 20,
+      transactionsPerAccount: 25,
       friendships: 15,
     },
     medium: {
       persons: 100,
       accountsPerPerson: 2,
-      transactionsPerAccount: 100,
+      transactionsPerAccount: 50,
       friendships: 500,
     },
     large: {

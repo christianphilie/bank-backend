@@ -58,11 +58,16 @@ Backend-Anwendung für die Verarbeitung von Bankdaten mit drei sequenziellen Pro
    # Small: 10 Personen, 20 Konten, 500 Transaktionen, 15 Freundschaften
    yarn seed:small
    
-   # Medium: 100 Personen, 200 Konten, 20.000 Transaktionen, 500 Freundschaften
+   # Medium: 100 Personen, 200 Konten, 10.000 Transaktionen, 500 Freundschaften
    yarn seed:medium
    
    # Large: 5.000 Personen, 15.000 Konten, 1.500.000 Transaktionen, 7.500 Freundschaften
    yarn seed:large
+   
+   # Nur neue Transaktionen hinzufügen (für Testing der nächtlichen Verarbeitung)
+   yarn seed:add-transactions:small   # 25 Transaktionen pro Konto
+   yarn seed:add-transactions:medium   # 50 Transaktionen pro Konto
+   yarn seed:add-transactions:large    # 100 Transaktionen pro Konto
    ```
 
 6. **Anwendung starten**
@@ -117,6 +122,7 @@ Aktualisiert die Kontostände aller Bankkonten basierend auf neuen Transaktionen
 - Batch-Verarbeitung: 1000 Konten pro Batch
 - Atomare Updates mit TypeORM Transactions
 - Nutzt Index `(iban, id)` auf Transactions für Performance
+- **Transaktionen ohne zugeordnetes Konto**: Transaktionen mit IBANs, die keinem existierenden Konto zugeordnet werden können, werden ignoriert (nicht verarbeitet)
 
 ### Prozess 2: Nettovermögen-Berechnung
 
@@ -197,6 +203,7 @@ Für größere Datensätze können folgende Optimierungen implementiert werden:
 - **Partitionierung**: Transaktionen-Tabelle nach IBAN oder Datum partitionieren
 - **Read Replicas**: Für Skalierung der Lese-Operationen
 - **Materialisierte Views**: Für komplexe Aggregationen
+- **Monitoring**: Logging/Warnungen für Transaktionen ohne zugeordnetes Konto (zur Überwachung der Datenintegrität)
 
 ## Application-Level Lock
 
@@ -243,9 +250,12 @@ Der Webhook-Endpunkt verwendet einen Application-Level Lock, um parallele Ausfü
 - `yarn start` - Startet die Anwendung
 - `yarn start:dev` - Startet die Anwendung im Watch-Mode
 - `yarn build` - Erstellt Production-Build
-- `yarn seed:small` - Erstellt kleine Test-Datenmenge
-- `yarn seed:medium` - Erstellt mittlere Test-Datenmenge
-- `yarn seed:large` - Erstellt große Test-Datenmenge für Performance-Tests
+- `yarn seed:small` - Erstellt kleine Test-Datenmenge (löscht alle vorhandenen Daten)
+- `yarn seed:medium` - Erstellt mittlere Test-Datenmenge (löscht alle vorhandenen Daten)
+- `yarn seed:large` - Erstellt große Test-Datenmenge für Performance-Tests (löscht alle vorhandenen Daten)
+- `yarn seed:add-transactions:small` - Fügt nur neue Transaktionen hinzu (25 pro Konto, ohne Daten zu löschen)
+- `yarn seed:add-transactions:medium` - Fügt nur neue Transaktionen hinzu (50 pro Konto, ohne Daten zu löschen)
+- `yarn seed:add-transactions:large` - Fügt nur neue Transaktionen hinzu (100 pro Konto, ohne Daten zu löschen)
 
 ## Projektstruktur
 
