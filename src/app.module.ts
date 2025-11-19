@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { PersonsModule } from './persons/persons.module';
 import databaseConfig from './config/database.config';
 
 @Module({
@@ -22,6 +23,7 @@ import databaseConfig from './config/database.config';
       },
       inject: [ConfigService],
     }),
+    PersonsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -12,7 +12,7 @@ export default registerAs(
     database: process.env.DB_DATABASE || 'bankdb',
     entities: [__dirname + '/../**/*.entity{.ts,.js}'],
     migrations: [__dirname + '/../database/migrations/*{.ts,.js}'],
-    synchronize: false, // Wir verwenden Migrations
+    synchronize: true, // Temporär für Entwicklung, später auf Migrations umstellen
     logging: process.env.NODE_ENV === 'development',
   }),
 );
