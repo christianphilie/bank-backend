@@ -42,6 +42,7 @@ export class Process3Service {
       const persons = await this.personRepository.find({
         take: this.BATCH_SIZE,
         skip: offset,
+        order: { id: 'ASC' },
         relations: ['friends'],
       });
 

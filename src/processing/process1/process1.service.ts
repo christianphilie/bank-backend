@@ -43,6 +43,7 @@ export class Process1Service {
       const accounts = await this.accountRepository.find({
         take: this.BATCH_SIZE,
         skip: offset,
+        order: { id: 'ASC' },
       });
 
       if (accounts.length === 0) {

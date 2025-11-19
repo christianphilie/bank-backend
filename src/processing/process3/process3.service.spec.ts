@@ -157,6 +157,18 @@ describe('Process3Service', () => {
       expect(result.updatedMaxLoan).toBe(1);
     });
 
+    it('should load persons for processing with a deterministic order', async () => {
+      mockPersonRepository.find.mockResolvedValueOnce([]); // Initial batch only
+
+      await service.execute();
+
+      expect(mockPersonRepository.find).toHaveBeenCalledWith(
+        expect.objectContaining({
+          order: { id: 'ASC' },
+        }),
+      );
+    });
+
     it('should not count friend with positive netWorth but less than person', async () => {
       const person = createMockPerson('person-1', 2000, []);
       const friend1 = createMockPerson('friend-1', 1000, []); // Positive but less

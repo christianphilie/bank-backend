@@ -137,6 +137,18 @@ describe('Process1Service', () => {
       expect(result.updatedBalances).toBe(1000);
       expect(result.processedTransactions).toBe(1000);
     });
+
+    it('should request accounts in a deterministic order to avoid skipping', async () => {
+      mockAccountRepository.find.mockResolvedValueOnce([]);
+
+      await service.execute();
+
+      expect(mockAccountRepository.find).toHaveBeenCalledWith(
+        expect.objectContaining({
+          order: { id: 'ASC' },
+        }),
+      );
+    });
   });
 
   describe('processAccount', () => {
