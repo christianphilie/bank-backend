@@ -1,10 +1,7 @@
 import { Controller, Post, Body, Get, HttpCode, HttpStatus } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { ProcessingService } from './processing.service';
-
-class ProcessRequestDto {
-  processId: number;
-}
+import { ProcessRequestDto } from './dto/process-request.dto';
 
 @ApiTags('processing')
 @Controller('webhook')
@@ -17,21 +14,6 @@ export class ProcessingController {
     summary: 'Execute processing processes',
     description:
       'Executes processes 1 through processId sequentially. Process 1 updates account balances, Process 2 calculates net worth, Process 3 calculates max loan amounts.',
-  })
-  @ApiBody({
-    schema: {
-      type: 'object',
-      properties: {
-        processId: {
-          type: 'number',
-          description: 'Process ID to execute (1-3). All previous processes will be executed first.',
-          example: 3,
-          minimum: 1,
-          maximum: 3,
-        },
-      },
-      required: ['processId'],
-    },
   })
   @ApiResponse({
     status: 200,
