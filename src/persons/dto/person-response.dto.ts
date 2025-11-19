@@ -17,10 +17,12 @@ export class PersonResponseDto {
   @ApiProperty({ example: 10000.0 })
   maxLoan: number;
 
-  @ApiProperty({ type: [String], example: ['123e4567-e89b-12d3-a456-426614174001'] })
+  @ApiProperty({
+    type: [String],
+    example: ['123e4567-e89b-12d3-a456-426614174001'],
+  })
   friendIds?: string[];
 
   @ApiProperty({ type: [Object], required: false })
   accounts?: BankAccount[];
 }
-

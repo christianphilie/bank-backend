@@ -12,6 +12,11 @@ import { Transaction } from '../accounts/transaction.entity';
 @Module({
   imports: [TypeOrmModule.forFeature([Person, BankAccount, Transaction])],
   controllers: [ProcessingController],
-  providers: [ProcessingService, Process1Service, Process2Service, Process3Service],
+  providers: [
+    ProcessingService,
+    Process1Service,
+    Process2Service,
+    Process3Service,
+  ],
 })
 export class ProcessingModule {}

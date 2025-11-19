@@ -22,20 +22,68 @@ function generateIBAN(): string {
   const countryCode = 'DE';
   const checkDigits = Math.floor(Math.random() * 90 + 10).toString();
   const bankCode = Math.floor(Math.random() * 90000000 + 10000000).toString();
-  const accountNumber = Math.floor(Math.random() * 9000000000 + 1000000000).toString();
+  const accountNumber = Math.floor(
+    Math.random() * 9000000000 + 1000000000,
+  ).toString();
   return `${countryCode}${checkDigits}${bankCode}${accountNumber}`;
 }
 
 // Name Generator
 function generateName(): string {
   const firstNames = [
-    'Christian', 'Max', 'Anna', 'Tom', 'Lisa', 'Paul', 'Sarah', 'Felix', 'Emma', 'Jonas', 'Marie',
-    'Lukas', 'Sophie', 'Noah', 'Hannah', 'Ben', 'Mia', 'Finn', 'Lena', 'Leon', 'Emily',
-    'Julian', 'Laura', 'David', 'Julia', 'Tim', 'Lea', 'Moritz', 'Amelie', 'Niklas', 'Clara',
+    'Christian',
+    'Max',
+    'Anna',
+    'Tom',
+    'Lisa',
+    'Paul',
+    'Sarah',
+    'Felix',
+    'Emma',
+    'Jonas',
+    'Marie',
+    'Lukas',
+    'Sophie',
+    'Noah',
+    'Hannah',
+    'Ben',
+    'Mia',
+    'Finn',
+    'Lena',
+    'Leon',
+    'Emily',
+    'Julian',
+    'Laura',
+    'David',
+    'Julia',
+    'Tim',
+    'Lea',
+    'Moritz',
+    'Amelie',
+    'Niklas',
+    'Clara',
   ];
   const lastNames = [
-    'Müller', 'Schmidt', 'Schneider', 'Fischer', 'Weber', 'Meyer', 'Wagner', 'Becker', 'Schulz', 'Hoffmann',
-    'Schäfer', 'Koch', 'Bauer', 'Richter', 'Klein', 'Wolf', 'Schröder', 'Neumann', 'Schwarz', 'Zimmermann',
+    'Müller',
+    'Schmidt',
+    'Schneider',
+    'Fischer',
+    'Weber',
+    'Meyer',
+    'Wagner',
+    'Becker',
+    'Schulz',
+    'Hoffmann',
+    'Schäfer',
+    'Koch',
+    'Bauer',
+    'Richter',
+    'Klein',
+    'Wolf',
+    'Schröder',
+    'Neumann',
+    'Schwarz',
+    'Zimmermann',
   ];
   return `${firstNames[Math.floor(Math.random() * firstNames.length)]} ${lastNames[Math.floor(Math.random() * lastNames.length)]}`;
 }
@@ -51,13 +99,32 @@ async function seed(size: 'small' | 'medium' | 'large') {
   console.log(`Starting seed with size: ${size}`);
 
   const config = {
-    small: { persons: 10, accountsPerPerson: 2, transactionsPerAccount: 50, friendships: 15 },
-    medium: { persons: 100, accountsPerPerson: 2, transactionsPerAccount: 100, friendships: 150 },
-    large: { persons: 5000, accountsPerPerson: 2, transactionsPerAccount: 100, friendships: 7500 },
+    small: {
+      persons: 10,
+      accountsPerPerson: 2,
+      transactionsPerAccount: 50,
+      friendships: 15,
+    },
+    medium: {
+      persons: 100,
+      accountsPerPerson: 2,
+      transactionsPerAccount: 100,
+      friendships: 150,
+    },
+    large: {
+      persons: 5000,
+      accountsPerPerson: 2,
+      transactionsPerAccount: 100,
+      friendships: 7500,
+    },
   };
 
-  const { persons: numPersons, accountsPerPerson, transactionsPerAccount, friendships } =
-    config[size];
+  const {
+    persons: numPersons,
+    accountsPerPerson,
+    transactionsPerAccount,
+    friendships,
+  } = config[size];
 
   await dataSource.initialize();
   console.log('Database connection established');
@@ -111,7 +178,9 @@ async function seed(size: 'small' | 'medium' | 'large') {
   console.log(`${savedAccounts.length} bank accounts created`);
 
   // Create transactions
-  console.log(`Creating transactions (${transactionsPerAccount} per account)...`);
+  console.log(
+    `Creating transactions (${transactionsPerAccount} per account)...`,
+  );
   const transactions: Transaction[] = [];
   for (const account of savedAccounts) {
     let balance = 0;
@@ -123,7 +192,9 @@ async function seed(size: 'small' | 'medium' | 'large') {
         iban: account.iban,
         otherIban: generateIBAN(),
         amount,
-        createdAt: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000), // Random date within last 30 days
+        createdAt: new Date(
+          Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000,
+        ), // Random date within last 30 days
       });
       transactions.push(transaction);
     }
@@ -145,8 +216,10 @@ async function seed(size: 'small' | 'medium' | 'large') {
   }
 
   while (createdFriendships < friendships) {
-    const person1 = savedPersons[Math.floor(Math.random() * savedPersons.length)];
-    const person2 = savedPersons[Math.floor(Math.random() * savedPersons.length)];
+    const person1 =
+      savedPersons[Math.floor(Math.random() * savedPersons.length)];
+    const person2 =
+      savedPersons[Math.floor(Math.random() * savedPersons.length)];
 
     if (person1.id !== person2.id) {
       const person1Friends = friendshipMap.get(person1.id)!;
@@ -172,7 +245,9 @@ async function seed(size: 'small' | 'medium' | 'large') {
 
   // Save friendships
   await personRepository.save(savedPersons);
-  console.log(`${createdFriendships} friendship relationships created (${createdFriendships / 2} bidirectional)`);
+  console.log(
+    `${createdFriendships} friendship relationships created (${createdFriendships / 2} bidirectional)`,
+  );
 
   console.log(`\nSeed completed successfully!`);
   console.log(`- Persons: ${savedPersons.length}`);
@@ -200,4 +275,3 @@ seed(size)
     console.error('Error during seeding:', error);
     process.exit(1);
   });
-

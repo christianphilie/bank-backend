@@ -16,7 +16,10 @@ export class Process3Service {
     private dataSource: DataSource,
   ) {}
 
-  async execute(): Promise<{ processedPersons: number; updatedMaxLoan: number }> {
+  async execute(): Promise<{
+    processedPersons: number;
+    updatedMaxLoan: number;
+  }> {
     let processedPersons = 0;
     let updatedMaxLoan = 0;
     let offset = 0;

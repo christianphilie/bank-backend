@@ -28,4 +28,3 @@ export class AccountsController {
     return this.accountsService.findOne(iban);
   }
 }
-

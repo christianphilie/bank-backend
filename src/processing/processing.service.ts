@@ -17,7 +17,20 @@ export class ProcessingService {
 
   async executeProcesses(processId: number): Promise<{
     success: boolean;
-    results: any;
+    results: {
+      process1?: {
+        processedAccounts: number;
+        updatedBalances: number;
+      };
+      process2?: {
+        processedPersons: number;
+        updatedNetWorth: number;
+      };
+      process3?: {
+        processedPersons: number;
+        updatedMaxLoan: number;
+      };
+    };
     executedProcesses: number[];
   }> {
     // Check and acquire lock
@@ -32,7 +45,20 @@ export class ProcessingService {
 
     try {
       const executedProcesses: number[] = [];
-      const results: any = {};
+      const results: {
+        process1?: {
+          processedAccounts: number;
+          updatedBalances: number;
+        };
+        process2?: {
+          processedPersons: number;
+          updatedNetWorth: number;
+        };
+        process3?: {
+          processedPersons: number;
+          updatedMaxLoan: number;
+        };
+      } = {};
 
       // Execute processes sequentially based on processId
       if (processId >= 1) {
@@ -76,7 +102,10 @@ export class ProcessingService {
         executedProcesses,
       };
     } catch (error) {
-      this.logger.error(`Error during processing: ${error.message}`, error.stack);
+      const errorMessage =
+        error instanceof Error ? error.message : 'Unknown error';
+      const errorStack = error instanceof Error ? error.stack : undefined;
+      this.logger.error(`Error during processing: ${errorMessage}`, errorStack);
       throw error;
     } finally {
       this.isProcessing = false;

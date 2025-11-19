@@ -11,4 +11,3 @@ import { BankAccount } from './bank-account.entity';
   exports: [AccountsService],
 })
 export class AccountsModule {}
-

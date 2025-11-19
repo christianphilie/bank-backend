@@ -16,8 +16,15 @@ export class Process2Service {
     private dataSource: DataSource,
   ) {}
 
-  async execute(): Promise<{ processedPersons: number; updatedNetWorth: number }> {
+  async execute(): Promise<{
+    processedPersons: number;
+    updatedNetWorth: number;
+  }> {
     // Aggregate net worth in database
+    interface NetWorthResult {
+      ownerId: string;
+      netWorth: string;
+    }
     const netWorthResults = await this.accountRepository
       .createQueryBuilder('account')
       .select('account.ownerId', 'ownerId')
@@ -31,18 +38,21 @@ export class Process2Service {
     // Process in batches
     for (let i = 0; i < netWorthResults.length; i += this.BATCH_SIZE) {
       const batch = netWorthResults.slice(i, i + this.BATCH_SIZE);
-      const ownerIds = batch.map((r) => r.ownerId);
+      const ownerIds: string[] = batch.map((r: NetWorthResult) => r.ownerId);
 
       // Fetch persons for this batch
       const persons = await this.personRepository.find({
-        where: ownerIds.map((id) => ({ id })),
+        where: ownerIds.map((id: string) => ({ id })),
       });
 
       // Update net worth for each person
       for (const result of batch) {
-        const person = persons.find((p) => p.id === result.ownerId);
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+        const ownerId = String(result.ownerId as string);
+        const person = persons.find((p) => p.id === ownerId);
         if (person) {
-          const newNetWorth = parseFloat(result.netWorth);
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+          const newNetWorth = parseFloat(String(result.netWorth as string));
           if (parseFloat(person.netWorth.toString()) !== newNetWorth) {
             person.netWorth = newNetWorth;
             updatedNetWorth++;
@@ -56,7 +66,9 @@ export class Process2Service {
     }
 
     // Handle persons with no accounts (set netWorth to 0)
-    const personsWithAccounts = new Set(netWorthResults.map((r) => r.ownerId));
+    const personsWithAccounts = new Set<string>(
+      netWorthResults.map((r: NetWorthResult) => r.ownerId),
+    );
     const allPersons = await this.personRepository.find();
     const personsWithoutAccounts = allPersons.filter(
       (p) => !personsWithAccounts.has(p.id),

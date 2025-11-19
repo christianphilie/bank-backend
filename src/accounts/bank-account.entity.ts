@@ -36,4 +36,3 @@ export class BankAccount {
   @OneToMany(() => Transaction, (transaction) => transaction.account)
   transactions: Transaction[];
 }
-

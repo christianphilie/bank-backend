@@ -36,4 +36,3 @@ export class Transaction {
   @JoinColumn({ name: 'account_id', referencedColumnName: 'id' })
   account: BankAccount;
 }
-

@@ -16,7 +16,10 @@ export class Process1Service {
     private dataSource: DataSource,
   ) {}
 
-  async execute(): Promise<{ processedAccounts: number; updatedBalances: number }> {
+  async execute(): Promise<{
+    processedAccounts: number;
+    updatedBalances: number;
+  }> {
     let processedAccounts = 0;
     let updatedBalances = 0;
     let offset = 0;
@@ -52,11 +55,18 @@ export class Process1Service {
     return { processedAccounts, updatedBalances };
   }
 
-  private async processAccount(account: BankAccount): Promise<{ updated: boolean }> {
+  private async processAccount(
+    account: BankAccount,
+  ): Promise<{ updated: boolean }> {
     const lastProcessedId = account.lastProcessedTransactionId || 0;
 
     // Query new transactions and calculate sum
-    const result = await this.transactionRepository
+    interface RawResult {
+      sum: string;
+      maxId: string | null;
+    }
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+    const rawResult = await this.transactionRepository
       .createQueryBuilder('transaction')
       .select('COALESCE(SUM(transaction.amount), 0)', 'sum')
       .addSelect('MAX(transaction.id)', 'maxId')
@@ -64,8 +74,12 @@ export class Process1Service {
       .andWhere('transaction.id > :lastProcessedId', { lastProcessedId })
       .getRawOne();
 
-    const sumAmount = parseFloat(result.sum || '0');
-    const maxId = result.maxId ? parseInt(result.maxId, 10) : lastProcessedId;
+    const result = rawResult as RawResult | undefined;
+
+    const sumAmount = parseFloat(String(result?.sum ?? '0'));
+    const maxId = result?.maxId
+      ? parseInt(String(result.maxId), 10)
+      : lastProcessedId;
 
     // Only update if there are new transactions
     if (maxId > lastProcessedId) {
