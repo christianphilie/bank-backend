@@ -1,4 +1,10 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  HttpStatus,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { PersonsService } from './persons.service';
 import { PersonResponseDto } from './dto/person-response.dto';
@@ -19,7 +25,14 @@ export class PersonsController {
   @ApiOperation({ summary: 'Get a person by ID' })
   @ApiResponse({ status: 200, type: PersonResponseDto })
   @ApiResponse({ status: 404, description: 'Person not found' })
-  findOne(@Param('id') id: string) {
+  @ApiResponse({ status: 400, description: 'Invalid UUID format' })
+  findOne(
+    @Param(
+      'id',
+      new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.BAD_REQUEST }),
+    )
+    id: string,
+  ) {
     return this.personsService.findOne(id);
   }
 
@@ -27,7 +40,14 @@ export class PersonsController {
   @ApiOperation({ summary: 'Get friends of a person' })
   @ApiResponse({ status: 200, type: [PersonResponseDto] })
   @ApiResponse({ status: 404, description: 'Person not found' })
-  getFriends(@Param('id') id: string) {
+  @ApiResponse({ status: 400, description: 'Invalid UUID format' })
+  getFriends(
+    @Param(
+      'id',
+      new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.BAD_REQUEST }),
+    )
+    id: string,
+  ) {
     return this.personsService.getFriends(id);
   }
 
@@ -35,7 +55,14 @@ export class PersonsController {
   @ApiOperation({ summary: 'Get maximum loan amount for a person' })
   @ApiResponse({ status: 200, description: 'Maximum loan amount' })
   @ApiResponse({ status: 404, description: 'Person not found' })
-  getMaxLoan(@Param('id') id: string) {
+  @ApiResponse({ status: 400, description: 'Invalid UUID format' })
+  getMaxLoan(
+    @Param(
+      'id',
+      new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.BAD_REQUEST }),
+    )
+    id: string,
+  ) {
     return this.personsService.getMaxLoan(id);
   }
 }
