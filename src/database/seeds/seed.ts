@@ -64,6 +64,7 @@ function generateName(): string {
     'Clara',
   ];
   const lastNames = [
+    'Hoffmann',
     'Müller',
     'Schmidt',
     'Schneider',
@@ -73,7 +74,6 @@ function generateName(): string {
     'Wagner',
     'Becker',
     'Schulz',
-    'Hoffmann',
     'Schäfer',
     'Koch',
     'Bauer',
@@ -133,21 +133,31 @@ async function seed(size: 'small' | 'medium' | 'large') {
   const accountRepository = dataSource.getRepository(BankAccount);
   const transactionRepository = dataSource.getRepository(Transaction);
 
-  // Clear existing data (in correct order to respect foreign keys)
+  // Clear existing data
+  // Use TRUNCATE CASCADE for much faster deletion, especially for large datasets
+  // CASCADE automatically handles dependent tables (transactions, person_friends)
   console.log('Clearing existing data...');
-  await transactionRepository.createQueryBuilder().delete().execute();
-  await accountRepository.createQueryBuilder().delete().execute();
-  // Clear friendships join table first
-  await dataSource.query('DELETE FROM person_friends');
-  await personRepository.createQueryBuilder().delete().execute();
+  // TRUNCATE CASCADE will automatically delete dependent rows in related tables
+  await dataSource.query('TRUNCATE TABLE persons CASCADE');
   console.log('Existing data cleared');
 
   // Create persons
   console.log(`Creating ${numPersons} persons...`);
   const persons: Person[] = [];
+  const usedEmails = new Set<string>();
   for (let i = 0; i < numPersons; i++) {
     const name = generateName();
-    const email = generateEmail(name);
+    let email = generateEmail(name);
+    // Ensure unique email by adding a number if needed
+    let counter = 1;
+    while (usedEmails.has(email)) {
+      const normalizedName = name.toLowerCase().replace(/\s+/g, '.');
+      const domains = ['example.com', 'test.de', 'demo.org', 'sample.net'];
+      const domain = domains[Math.floor(Math.random() * domains.length)];
+      email = `${normalizedName}${counter}@${domain}`;
+      counter++;
+    }
+    usedEmails.add(email);
     const person = personRepository.create({
       name,
       email,
@@ -162,10 +172,24 @@ async function seed(size: 'small' | 'medium' | 'large') {
   // Create bank accounts
   console.log(`Creating bank accounts (${accountsPerPerson} per person)...`);
   const accounts: BankAccount[] = [];
+  const usedIbans = new Set<string>();
   for (const person of savedPersons) {
     for (let i = 0; i < accountsPerPerson; i++) {
+      let iban = generateIBAN();
+      // Ensure unique IBAN
+      let attempts = 0;
+      while (usedIbans.has(iban) && attempts < 100) {
+        iban = generateIBAN();
+        attempts++;
+      }
+      if (usedIbans.has(iban)) {
+        throw new Error(
+          `Failed to generate unique IBAN after ${attempts} attempts`,
+        );
+      }
+      usedIbans.add(iban);
       const account = accountRepository.create({
-        iban: generateIBAN(),
+        iban,
         balance: 0,
         lastProcessedTransactionId: null,
         owner: person,
@@ -182,6 +206,8 @@ async function seed(size: 'small' | 'medium' | 'large') {
     `Creating transactions (${transactionsPerAccount} per account)...`,
   );
   const transactions: Transaction[] = [];
+  const BATCH_SIZE = 1000; // Save in batches to avoid PostgreSQL parameter limit
+  let totalTransactions = 0;
   for (const account of savedAccounts) {
     let balance = 0;
     for (let i = 0; i < transactionsPerAccount; i++) {
@@ -197,14 +223,24 @@ async function seed(size: 'small' | 'medium' | 'large') {
         ), // Random date within last 30 days
       });
       transactions.push(transaction);
+      totalTransactions++;
+
+      // Save in batches to avoid PostgreSQL parameter limit
+      if (transactions.length >= BATCH_SIZE) {
+        await transactionRepository.save(transactions);
+        transactions.length = 0; // Clear array
+      }
     }
     // Update account balance
     account.balance = balance;
     account.lastProcessedTransactionId = null; // Will be set by Process 1
   }
-  await transactionRepository.save(transactions);
+  // Save remaining transactions
+  if (transactions.length > 0) {
+    await transactionRepository.save(transactions);
+  }
   await accountRepository.save(savedAccounts);
-  console.log(`${transactions.length} transactions created`);
+  console.log(`${totalTransactions} transactions created`);
 
   // Create friendships (bidirectional)
   console.log(`Creating ${friendships} friendships...`);
@@ -252,26 +288,137 @@ async function seed(size: 'small' | 'medium' | 'large') {
   console.log(`\nSeed completed successfully!`);
   console.log(`- Persons: ${savedPersons.length}`);
   console.log(`- Bank Accounts: ${savedAccounts.length}`);
-  console.log(`- Transactions: ${transactions.length}`);
+  console.log(`- Transactions: ${totalTransactions}`);
   console.log(`- Friendships: ${createdFriendships / 2}`);
 
   await dataSource.destroy();
 }
 
-// Main execution
-const size = process.argv[2] as 'small' | 'medium' | 'large';
+// Function to add only new transactions (for testing nightly processing)
+async function addTransactionsOnly(size: 'small' | 'medium' | 'large') {
+  console.log(`Adding new transactions with size: ${size}`);
 
-if (!size || !['small', 'medium', 'large'].includes(size)) {
-  console.error('Usage: ts-node seed.ts <small|medium|large>');
-  process.exit(1);
+  const config = {
+    small: {
+      transactionsPerAccount: 50,
+    },
+    medium: {
+      transactionsPerAccount: 100,
+    },
+    large: {
+      transactionsPerAccount: 100,
+    },
+  };
+
+  const { transactionsPerAccount } = config[size];
+
+  await dataSource.initialize();
+  console.log('Database connection established');
+
+  const accountRepository = dataSource.getRepository(BankAccount);
+  const transactionRepository = dataSource.getRepository(Transaction);
+
+  // Get all existing accounts
+  const accounts = await accountRepository.find();
+  if (accounts.length === 0) {
+    console.error('No accounts found. Please run seed first.');
+    await dataSource.destroy();
+    process.exit(1);
+  }
+
+  console.log(
+    `Found ${accounts.length} accounts. Adding ${transactionsPerAccount} transactions per account...`,
+  );
+
+  // Create transactions
+  const transactions: Transaction[] = [];
+  const BATCH_SIZE = 1000; // Save in batches to avoid PostgreSQL parameter limit
+  let totalTransactions = 0;
+
+  for (const account of accounts) {
+    let balance = parseFloat(account.balance.toString());
+    for (let i = 0; i < transactionsPerAccount; i++) {
+      const amount = Math.random() * 2000 - 1000; // Random amount between -1000 and 1000
+      balance += amount;
+      const transaction = transactionRepository.create({
+        accountId: account.id,
+        iban: account.iban,
+        otherIban: generateIBAN(),
+        amount,
+        createdAt: new Date(
+          Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000,
+        ), // Random date within last 30 days
+      });
+      transactions.push(transaction);
+      totalTransactions++;
+
+      // Save in batches to avoid PostgreSQL parameter limit
+      if (transactions.length >= BATCH_SIZE) {
+        await transactionRepository.save(transactions);
+        transactions.length = 0; // Clear array
+      }
+    }
+    // Update account balance (but don't update lastProcessedTransactionId - that's what Process 1 will do)
+    account.balance = balance;
+  }
+
+  // Save remaining transactions
+  if (transactions.length > 0) {
+    await transactionRepository.save(transactions);
+  }
+  // Update account balances
+  await accountRepository.save(accounts);
+
+  console.log(`\n${totalTransactions} new transactions added successfully!`);
+  console.log(
+    `Account balances updated (but lastProcessedTransactionId not updated - Process 1 will handle this)`,
+  );
+
+  await dataSource.destroy();
 }
 
-seed(size)
-  .then(() => {
-    console.log('Seeding completed');
-    process.exit(0);
-  })
-  .catch((error) => {
-    console.error('Error during seeding:', error);
+// Main execution
+const mode = process.argv[2] as 'seed' | 'add-transactions';
+const size = process.argv[3] as 'small' | 'medium' | 'large';
+
+if (mode === 'add-transactions') {
+  if (!size || !['small', 'medium', 'large'].includes(size)) {
+    console.error(
+      'Usage: ts-node seed.ts add-transactions <small|medium|large>',
+    );
     process.exit(1);
-  });
+  }
+  addTransactionsOnly(size)
+    .then(() => {
+      console.log('Transaction addition completed');
+      process.exit(0);
+    })
+    .catch((error) => {
+      console.error('Error during transaction addition:', error);
+      process.exit(1);
+    });
+} else {
+  // Default to seed mode for backward compatibility
+  const seedSize =
+    mode && ['small', 'medium', 'large'].includes(mode)
+      ? (mode as 'small' | 'medium' | 'large')
+      : size;
+
+  if (!seedSize || !['small', 'medium', 'large'].includes(seedSize)) {
+    console.error('Usage: ts-node seed.ts [seed] <small|medium|large>');
+    console.error(
+      '   or: ts-node seed.ts add-transactions <small|medium|large>',
+    );
+    process.exit(1);
+  }
+
+  seed(seedSize)
+    .then(() => {
+      console.log('Seeding completed');
+      process.exit(0);
+    })
+    .catch((error) => {
+      console.error('Error during seeding:', error);
+      process.exit(1);
+    });
+}

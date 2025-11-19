@@ -23,7 +23,10 @@
     "migration:revert": "typeorm-ts-node-commonjs migration:revert",
     "seed:small": "ts-node src/database/seeds/seed.ts small",
     "seed:medium": "ts-node src/database/seeds/seed.ts medium",
-    "seed:large": "ts-node src/database/seeds/seed.ts large"
+    "seed:large": "ts-node src/database/seeds/seed.ts large",
+    "seed:add-transactions:small": "ts-node src/database/seeds/seed.ts add-transactions small",
+    "seed:add-transactions:medium": "ts-node src/database/seeds/seed.ts add-transactions medium",
+    "seed:add-transactions:large": "ts-node src/database/seeds/seed.ts add-transactions large"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
