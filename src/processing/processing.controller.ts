@@ -37,6 +37,7 @@ export class ProcessingController {
               properties: {
                 processedAccounts: { type: 'number' },
                 updatedBalances: { type: 'number' },
+                processedTransactions: { type: 'number' },
               },
             },
             process2: {

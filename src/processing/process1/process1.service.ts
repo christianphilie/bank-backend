@@ -19,9 +19,11 @@ export class Process1Service {
   async execute(): Promise<{
     processedAccounts: number;
     updatedBalances: number;
+    processedTransactions: number;
   }> {
     let processedAccounts = 0;
     let updatedBalances = 0;
+    let processedTransactions = 0;
     let offset = 0;
 
     while (true) {
@@ -41,6 +43,7 @@ export class Process1Service {
         if (result.updated) {
           updatedBalances++;
         }
+        processedTransactions += result.processedTransactions;
         processedAccounts++;
       }
 
@@ -52,24 +55,26 @@ export class Process1Service {
       }
     }
 
-    return { processedAccounts, updatedBalances };
+    return { processedAccounts, updatedBalances, processedTransactions };
   }
 
   private async processAccount(
     account: BankAccount,
-  ): Promise<{ updated: boolean }> {
+  ): Promise<{ updated: boolean; processedTransactions: number }> {
     const lastProcessedId = account.lastProcessedTransactionId || 0;
 
     // Query new transactions and calculate sum
     interface RawResult {
       sum: string;
       maxId: string | null;
+      count: string;
     }
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
     const rawResult = await this.transactionRepository
       .createQueryBuilder('transaction')
       .select('COALESCE(SUM(transaction.amount), 0)', 'sum')
       .addSelect('MAX(transaction.id)', 'maxId')
+      .addSelect('COUNT(transaction.id)', 'count')
       .where('transaction.iban = :iban', { iban: account.iban })
       .andWhere('transaction.id > :lastProcessedId', { lastProcessedId })
       .getRawOne();
@@ -80,6 +85,9 @@ export class Process1Service {
     const maxId = result?.maxId
       ? parseInt(String(result.maxId), 10)
       : lastProcessedId;
+    const transactionCount = result?.count
+      ? parseInt(String(result.count), 10)
+      : 0;
 
     // Only update if there are new transactions
     if (maxId > lastProcessedId) {
@@ -116,9 +124,12 @@ export class Process1Service {
 
       // Only count as updated if balance actually changed
       // Note: We still update lastProcessedTransactionId even if balance didn't change
-      return { updated: balanceChanged };
+      return {
+        updated: balanceChanged,
+        processedTransactions: transactionCount,
+      };
     }
 
-    return { updated: false };
+    return { updated: false, processedTransactions: 0 };
   }
 }

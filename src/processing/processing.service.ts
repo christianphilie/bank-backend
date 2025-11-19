@@ -21,6 +21,7 @@ export class ProcessingService {
       process1?: {
         processedAccounts: number;
         updatedBalances: number;
+        processedTransactions: number;
       };
       process2?: {
         processedPersons: number;
@@ -49,6 +50,7 @@ export class ProcessingService {
         process1?: {
           processedAccounts: number;
           updatedBalances: number;
+          processedTransactions: number;
         };
         process2?: {
           processedPersons: number;
@@ -67,7 +69,7 @@ export class ProcessingService {
         results.process1 = process1Result;
         executedProcesses.push(1);
         this.logger.log(
-          `Process 1 completed: ${process1Result.processedAccounts} accounts processed, ${process1Result.updatedBalances} balances updated`,
+          `Process 1 completed: ${process1Result.processedAccounts} accounts processed, ${process1Result.updatedBalances} balances updated, ${process1Result.processedTransactions} transactions processed`,
         );
       }
 
