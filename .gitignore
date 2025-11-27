@@ -42,7 +42,3 @@ lerna-debug.log*
 # TypeORM
 *.sqlite
 *.sqlite3
-
-# Cursor internal files
-.cursor/
-
